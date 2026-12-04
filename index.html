@@ -2514,7 +2514,7 @@
                         </div>
                     </div>
 
-                    <!-- 최근 받을 돈 내역 -->
+                    <!-- 최근 받을 돈 내역 (홈에서는 간결하게 증빙 썸네일 숨김) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-1">
                             <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
@@ -2531,7 +2531,6 @@
                             ` : recentExpenses.map(item => {
                                 const meta = getCategoryMeta(item.category);
                                 const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
-                                const imgs = normalizeImagesArray(item);
                                 const isHalf = item.splitMode === 'half';
                                 const isForeign = item.currency && item.currency !== 'KRW';
                                 return `
@@ -2560,7 +2559,6 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        ${renderThumbnailsStrip(imgs, item.title, `${formatKRW(item.krwAmount)} · 작성자: ${authorLabel}`)}
                                     </div>
                                 `;
                             }).join('')}
