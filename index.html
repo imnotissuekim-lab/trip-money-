@@ -2734,12 +2734,9 @@
                         ${images.map((src, idx) => `
                             <button type="button" onclick="openGalleryViewer('${itemId}', ${idx})" class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shrink-0 group">
                                 <img src="${src}" alt="증빙 ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition">
-                                <span class="absolute bottom-0.5 right-0.5 bg-slate-900/75 text-white text-[9px] font-bold px-1 rounded">${idx + 1}</span>
+                                ${images.length > 1 ? `<span class="absolute bottom-0.5 right-0.5 bg-slate-900/75 text-white text-[9px] font-bold px-1 rounded">${idx + 1}</span>` : ''}
                             </button>
                         `).join('')}
-                        <button type="button" onclick="openGalleryViewer('${itemId}', 0)" class="text-[11px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-xl shrink-0 ml-1 transition">
-                            증빙 ${images.length}장 보기
-                        </button>
                     </div>
                 </div>
             `;
@@ -2754,7 +2751,7 @@
             const effectiveRate = getEffectiveRate();
 
             if (state.currentTab === 'home') {
-                const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
+                const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
                 const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
                 const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
                 const latestUnread = unreadNotifs[0] || null;
@@ -2837,7 +2834,7 @@
                         </div>
                     </div>
 
-                    <!-- 최근 받을 돈 내역 (최근 2건 + 클릭 시 상세보기/수정/삭제) -->
+                    <!-- 최근 받을 돈 내역 (최근 5건 + 클릭 시 상세보기/수정/삭제) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-1">
                             <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
