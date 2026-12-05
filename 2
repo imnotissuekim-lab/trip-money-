@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TRIP MONEY">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" href="">
+    <script>
+        (function generatePngAppIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 10;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                const x = 38, y = 52, w = 104, h = 76, r = 16;
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(38, 74);
+                ctx.lineTo(142, 74);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(120, 99, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                const favLink = document.getElementById('favicon-link');
+                if (appleLink) appleLink.href = pngDataUrl;
+                if (favLink) favLink.href = pngDataUrl;
+            } catch (e) {}
+        })();
+    </script>
+    <title>TRIP MONEY - 스마트 정산 관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen bg-slate-200/70">
+
+    <!-- 모바일 중심 반응형 컨테이너 -->
+    <div id="app" class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden">
+        
+        <!-- 상단 헤더 -->
+        <header class="bg-white/95 backdrop-blur-md px-3.5 pt-3.5 pb-3 border-b border-slate-100 sticky top-0 z-20 flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 whitespace-nowrap">
+                        <h1 class="font-extrabold text-[15px] tracking-tight text-slate-900 leading-none shrink-0">TRIP MONEY</h1>
+                        <span id="cloud-status-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 whitespace-nowrap shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>로컬
+                        </span>
+                    </div>
+                    <button onclick="openTripSettingsModal()" class="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1 hover:text-blue-600 transition text-left whitespace-nowrap">
+                        <span id="header-trip-subtitle">🇨🇳 상하이 정산 (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">현선</strong>)</span>
+                        <i data-lucide="sliders-horizontal" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 우측 알림 벨 & 접속 계정 버튼 -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="header-notif-btn" onclick="openNotificationModal()" title="정산 알림 설정 및 내역" class="relative p-1.5 text-slate-600 hover:text-slate-900 flex items-center justify-center transition shrink-0">
+                    <svg id="header-notif-icon" class="w-5 h-5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                    </svg>
+                    <span id="header-notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                </button>
+                <button id="active-account-btn" onclick="openAccountModal()" title="계정 로그인 및 데이터 관리" class="p-1.5 text-slate-600 hover:text-blue-600 flex items-center justify-center transition shrink-0">
+                    <i data-lucide="user-check" class="w-5 h-5 shrink-0"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-5 no-scrollbar"></main>
+
+        <!-- 빠른 등록 플로팅 버튼 (홈 탭) -->
+        <div id="fab-container" class="fixed bottom-28 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20 flex justify-end">
+            <button id="fab-expense-btn" onclick="openExpenseModal()" class="pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span id="fab-expense-label">받을 돈 등록</span>
+            </button>
+        </div>
+
+        <!-- 상환 기록 플로팅 버튼 (정산·상환 탭) -->
+        <div id="repay-fab-container" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20 flex justify-end">
+            <button onclick="openRepayModal()" class="pointer-events-auto flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-600/30 font-semibold text-xs transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>상환 기록</span>
+            </button>
+        </div>
+
+        <!-- 하단 네비게이션 바 -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-100 px-2 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.03)]">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-blue-600 font-semibold transition">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px]">홈</span>
+            </button>
+            <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-medium transition">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span class="text-[10px]">내역</span>
+            </button>
+            <button onclick="switchTab('settlement')" data-tab="settlement" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-medium transition">
+                <i data-lucide="hand-coins" class="w-5 h-5"></i>
+                <span class="text-[10px]">정산·상환</span>
+            </button>
+            <button onclick="switchTab('exchange')" data-tab="exchange" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-medium transition">
+                <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                <span class="text-[10px]">환율계산</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== 모달 B: 받을 돈 항목 상세 내역 및 수정/삭제 모달 ==================== -->
+    <div id="expense-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="detail-exp-icon" class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">🧾</div>
+                    <div class="min-w-0">
+                        <span id="detail-exp-category-date" class="text-[11px] font-bold text-slate-400 block">2026-12-04 · 기타</span>
+                        <h2 id="detail-exp-title" class="text-base font-extrabold text-slate-900 truncate">상세 내역</h2>
+                    </div>
+                </div>
+                <button onclick="closeModal('expense-detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600">청구 금액</span>
+                    <span id="detail-exp-krw" class="text-xl font-extrabold text-blue-600">0원</span>
+                </div>
+                <div id="detail-exp-sub-info" class="text-xs text-slate-500 flex items-center justify-between pt-2 border-t border-blue-200/60">
+                    <span id="detail-exp-split-label">전액 청구 (100%)</span>
+                    <span id="detail-exp-foreign-label" class="font-bold text-slate-700"></span>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 font-medium">작성자</span>
+                    <span id="detail-exp-author" class="font-extrabold text-slate-800">나</span>
+                </div>
+                <div id="detail-exp-rate-row" class="flex items-center justify-between">
+                    <span class="text-slate-500 font-medium">적용 환율</span>
+                    <span id="detail-exp-rate" class="font-bold text-slate-700">-</span>
+                </div>
+                <div id="detail-exp-memo-row" class="pt-2 border-t border-slate-200/70">
+                    <span class="text-slate-500 font-medium block mb-1">메모</span>
+                    <p id="detail-exp-memo" class="text-slate-800 font-semibold leading-relaxed">-</p>
+                </div>
+            </div>
+
+            <div id="detail-exp-images-section" class="hidden space-y-2">
+                <span class="text-xs font-extrabold text-slate-700 block">첨부된 영수증 / 증빙 사진</span>
+                <div id="detail-exp-images-grid" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="pt-2 grid grid-cols-2 gap-2.5">
+                <button type="button" id="detail-btn-edit" class="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>내역 수정하기</span>
+                </button>
+                <button type="button" id="detail-btn-delete" class="py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-rose-200/70 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>내역 삭제하기</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 A: 정산 모드 & 통화 설정 ==================== -->
+    <div id="trip-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">정산 모드 및 통화 설정</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">일상 원화 정산부터 해외 여행 외화 정산까지 자유롭게 전환합니다.</p>
+                </div>
+                <button onclick="closeModal('trip-settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveTripSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">정산 제목 (상단 표시명)</label>
+                    <input type="text" id="trip-title-input" required maxlength="16" placeholder="예: 일상 정산, 상하이 여행, 도쿄 여행" class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-blue-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">기본 사용 통화 선택</label>
+                    <div class="grid grid-cols-2 gap-2" id="currency-preset-grid"></div>
+                </div>
+
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeModal('trip-settings-modal')" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">취소</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm">설정 저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 0: 시스템 정산 알림 설정 및 수신함 ==================== -->
+    <div id="notification-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">정산 시스템 알림 센터</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">새 내역 등록 및 정기 정산 안내 알림을 관리합니다.</p>
+                </div>
+                <button onclick="closeModal('notification-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-blue-600"></i>
+                            <span>정산 자동 알림 수신 설정</span>
+                        </p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">새 항목 등록·정기 정산 안내 알림을 받습니다.</p>
+                    </div>
+                    <button type="button" id="notif-toggle-btn" onclick="toggleNotificationSetting()" class="w-12 h-7 rounded-full bg-blue-600 p-1 transition-colors flex items-center justify-end shrink-0">
+                        <span class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-[11px]">
+                    <span id="browser-perm-status" class="text-slate-500 font-medium">기기 푸시 권한: 확인 중</span>
+                    <button type="button" onclick="requestBrowserNotificationPermission()" class="font-extrabold text-blue-600 hover:underline">
+                        기기 알림 허용하기
+                    </button>
+                </div>
+            </div>
+
+            <div id="owner-remind-trigger-box" class="hidden p-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 to-blue-50/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                        <span>시스템 정기 정산 안내 발송</span>
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-600 border border-indigo-100">익명 시스템 톤</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                    누가 눌렀는지 표시되지 않으며, 잔여 금액 표기 없이 <strong>TRIP MONEY 자동 정산 안내</strong> 형태로 상대방에게 알림이 전송됩니다.
+                </p>
+                <button type="button" onclick="sendSystemRemindNotification()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>정산 안내 알림 보내기</span>
+                </button>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-extrabold text-slate-700">최근 알림 내역</span>
+                    <button type="button" onclick="markAllNotificationsRead()" class="text-[11px] font-bold text-slate-400 hover:text-blue-600 transition">모두 읽음 처리</button>
+                </div>
+                <div id="notification-history-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 1: 계정 관리, 백업 및 새 정산 초기화 ==================== -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">계정 로그인 및 데이터 관리</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">계정 인증, 분류 관리, 백업 및 새 정산 초기화를 관리합니다.</p>
+                </div>
+                <button onclick="closeModal('account-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <!-- 0) 구글(Google) 소셜 로그인 원클릭 연동 박스 -->
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-blue-50/40 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                            Google 계정으로 간편 로그인
+                        </span>
+                        <span id="google-auth-status-badge" class="text-[10px] font-bold text-slate-400">미연결</span>
+                    </div>
+                    <div id="google-signed-in-info" class="hidden flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-200/80">
+                        <div class="min-w-0 pr-2">
+                            <p id="google-user-name" class="text-xs font-extrabold text-slate-800 truncate"></p>
+                            <p id="google-user-email" class="text-[10px] text-slate-400 truncate"></p>
+                        </div>
+                        <button type="button" onclick="handleGoogleSignOut()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-[11px] font-bold text-slate-600 transition">
+                            로그아웃
+                        </button>
+                    </div>
+                    <button type="button" id="google-signin-btn" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 shadow-2xs transition">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                        </svg>
+                        <span>Google 계정으로 로그인</span>
+                    </button>
+                </div>
+
+                <!-- 1) 표시 이름 간단 설정 -->
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <span class="text-xs font-extrabold text-slate-800 block">정산 참여자 표시 이름</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">내 이름 (계정 1)</label>
+                            <input type="text" id="simple-me-name" onchange="updateSimpleDisplayNames()" maxlength="12" class="w-full p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">친구 이름 (계정 2)</label>
+                            <input type="text" id="simple-friend-name" onchange="updateSimpleDisplayNames()" maxlength="12" class="w-full p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4) 분류(카테고리) 관리 바로가기 -->
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="tags" class="w-4 h-4 text-indigo-600"></i>
+                            <span>지출 분류(카테고리) 관리</span>
+                        </p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">식비·교통·숙박·관광·기타 외 직접 추가/수정/삭제</p>
+                    </div>
+                    <button type="button" onclick="openCategoryManagerModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs shrink-0 transition">
+                        분류 편집
+                    </button>
+                </div>
+
+                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 -->
+                <div class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
+                            <span>실시간 공유 서버(Firebase) 연결</span>
+                        </span>
+                        <span id="fb-config-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">미연결</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Firebase 설정 코드를 한 번 저장하면 그대로 유지됩니다. 홈 화면 웹앱으로 추가할 때는 '연결 링크 복사' 후 해당 링크에서 추가하면 자동 연결됩니다.
+                    </p>
+                    <textarea id="fb-config-raw-input" rows="3" placeholder='Firebase 콘솔에서 복사한 설정 코드 전체 또는 JSON을 그대로 붙여넣으세요 (apiKey, authDomain, projectId 등 포함)' class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-[11px] font-mono text-slate-800 focus:outline-none focus:border-blue-600"></textarea>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveFirebaseConfigFromUI()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition">
+                            서버 설정 저장 및 연결
+                        </button>
+                        <button type="button" onclick="copyShareLinkWithConfig()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shrink-0 transition">
+                            연결 링크 복사
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5) 데이터 백업(엑셀/JSON) 및 새 정산 초기화 -->
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="database" class="w-4 h-4 text-blue-600"></i>
+                            데이터 백업 및 새 정산 시작
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        정산 내역을 엑셀(CSV)이나 백업 파일(JSON)로 저장하고, 정산이 끝난 뒤 새로운 정산을 시작할 수 있습니다.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportLedgerCSV()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-emerald-700 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>엑셀(CSV) 저장</span>
+                        </button>
+                        <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>전체 백업(JSON)</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label for="import-backup-input" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>백업 불러오기</span>
+                        </label>
+                        <input type="file" id="import-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
+
+                        <button type="button" onclick="requestResetLedger()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>새 정산 초기화</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 3: 받을 돈 등록 / 수정 ==================== -->
+    <div id="expense-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-16 max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 id="expense-modal-title" class="text-lg font-extrabold text-slate-900">받을 돈 등록</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">작성자: <strong id="expense-modal-author" class="text-blue-600">나</strong></p>
+                </div>
+                <button onclick="closeModal('expense-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="expense-form" onsubmit="saveExpense(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="exp-id">
+                <input type="hidden" id="exp-split-mode" value="full">
+
+                <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-50/80 to-blue-50/80 border border-indigo-200/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-indigo-950 flex items-center gap-1">
+                                <i data-lucide="scan-line" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                <span>영수증·결제 캡처 금액 자동 인식</span>
+                            </p>
+                            <p class="text-[10px] text-indigo-700/80 mt-0.5">할인 적용된 최종 결제 금액과 결제 날짜를 자동 인식</p>
+                        </div>
+                        <label for="ocr-scan-input" id="ocr-scan-btn-label" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-xs transition flex items-center gap-1">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>사진 스캔</span>
+                        </label>
+                        <input type="file" id="ocr-scan-input" accept="image/*" onchange="handleReceiptOCR(event, 'exp')" class="hidden">
+                    </div>
+                    <div id="ocr-progress-box" class="hidden mt-2 pt-2 border-t border-indigo-200/60 flex items-center gap-2 text-[11px] font-bold text-indigo-700">
+                        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin shrink-0"></i>
+                        <span id="ocr-progress-text">영수증 글자 인식 중...</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">청구 방식 선택</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                        <button type="button" id="split-btn-full" onclick="setSplitMode('full')" class="py-2 px-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-2xs transition">
+                            💯 전액 청구 (100%)
+                        </button>
+                        <button type="button" id="split-btn-half" onclick="setSplitMode('half')" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition">
+                            ➗ 더치페이 (1/2 반반)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 overflow-hidden">
+                    <div class="flex items-center justify-between mb-2 gap-1">
+                        <label id="exp-amount-label" class="text-xs font-bold text-slate-700">청구할 금액 입력 <span class="text-rose-500">*</span></label>
+                        <span id="modal-rate-badge" class="text-[11px] text-slate-500 shrink-0">환율: <strong id="modal-rate-display">1</strong>원</span>
+                    </div>
+                    <div class="flex items-stretch gap-2 w-full">
+                        <div class="relative shrink-0 w-[126px]">
+                            <select id="exp-currency" onchange="handleExpenseCurrencyChange()" class="w-full h-[46px] pl-2.5 pr-6 rounded-xl border border-slate-200 bg-white font-bold text-xs text-slate-800 focus:outline-none focus:border-blue-600 appearance-none">
+                                <option value="KRW">🇰🇷 KRW (원화)</option>
+                                <option value="CNY">🇨🇳 CNY (위안)</option>
+                                <option value="JPY">🇯🇵 JPY (엔화)</option>
+                                <option value="USD">🇺🇸 USD (달러)</option>
+                                <option value="EUR">🇪🇺 EUR (유로)</option>
+                                <option value="VND">🇻🇳 VND (동)</option>
+                                <option value="TWD">🇹🇼 TWD (대만)</option>
+                                <option value="THB">🇹🇭 THB (바트)</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                        <input type="number" step="0.01" id="exp-amount" oninput="updateExpensePreview()" placeholder="금액 입력 (예: 15000)" required class="flex-1 min-w-0 w-full h-[46px] px-3 rounded-xl border border-slate-200 bg-white text-right text-base font-extrabold text-slate-900 focus:outline-none focus:border-blue-600">
+                    </div>
+
+                    <div id="fee-applied-notice" class="hidden mt-2 text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg flex items-center justify-between">
+                        <span>해외결제 카드 수수료율 반영중</span>
+                        <span id="fee-applied-detail">+0%</span>
+                    </div>
+
+                    <div id="dutch-pay-summary" class="hidden mt-2.5 pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">총 결제 금액의 50% (1/2 정산)</span>
+                        <span id="exp-total-preview" class="font-bold text-slate-700">총 0원</span>
+                    </div>
+
+                    <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
+                        <span id="exp-krw-preview-label" class="text-slate-500 font-medium">친구에게 최종 청구할 금액</span>
+                        <span id="exp-krw-preview" class="font-extrabold text-blue-600 text-sm">≈ 0원</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">항목 내용 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="exp-title" placeholder="예: 저녁 식사, 택시비, 카페, 숙박비" required class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-blue-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-slate-700">분류</label>
+                            <button type="button" onclick="openCategoryManagerModal()" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-700 flex items-center gap-0.5">
+                                <i data-lucide="settings-2" class="w-3 h-3"></i>
+                                <span>관리</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <select id="exp-category" class="w-full h-[46px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 appearance-none"></select>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">결제 날짜</label>
+                        <div class="relative w-full h-[46px] px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
+                            <span id="exp-date-display" class="text-xs font-bold text-slate-800 tracking-tight">2026. 12. 5.</span>
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                            <input type="date" id="exp-date" onchange="syncDateDisplay('exp-date', 'exp-date-display')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">메모 (선택)</label>
+                    <input type="text" id="exp-memo" placeholder="예: 카드 결제 완료 / 음료 포함" class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-600">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-700">영수증 / 결제 화면 첨부 (여러 장 가능)</label>
+                        <span id="exp-img-count-badge" class="text-[11px] font-extrabold text-blue-600 hidden">0장 첨부됨</span>
+                    </div>
+                    <label for="exp-image-input" class="flex items-center justify-center gap-2.5 w-full p-3.5 rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/70 cursor-pointer transition">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-blue-600 shrink-0">
+                            <i data-lucide="images" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <p class="text-xs font-bold text-slate-700 truncate">사진 선택 또는 여러 장 추가</p>
+                            <p class="text-[10px] text-slate-400 truncate">개수 제한 없이 영수증·결제 내역을 모두 담을 수 있습니다</p>
+                        </div>
+                    </label>
+                    <input type="file" id="exp-image-input" accept="image/*" multiple onchange="handleMultiImageUpload(event, 'exp')" class="hidden">
+                    <div id="exp-image-preview-grid" class="hidden grid grid-cols-3 gap-2 mt-2.5"></div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" id="btn-delete-expense" onclick="triggerDeleteExpenseFromModal()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition shrink-0">
+                        삭제
+                    </button>
+                    <button type="submit" id="btn-save-expense" class="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition">
+                        받을 돈 저장하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 4: 분류(카테고리) 관리 모달 ==================== -->
+    <div id="category-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">지출 분류 관리</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">분류를 추가·수정·삭제하면 두 사람의 장부에 실시간 반영됩니다.</p>
+                </div>
+                <button onclick="closeModal('category-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="category-form" onsubmit="saveCategoryItem(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span id="cat-form-title" class="text-xs font-extrabold text-slate-800">새 분류 추가</span>
+                    <button type="button" id="cat-edit-cancel-btn" onclick="resetCategoryForm()" class="hidden text-[11px] font-bold text-slate-400 hover:text-slate-600">수정 취소</button>
+                </div>
+                <input type="hidden" id="cat-edit-index" value="-1">
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1.5">아이콘 선택</label>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="cat-emoji-presets"></div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="text" id="cat-icon-input" value="🧾" maxlength="4" class="w-14 h-[42px] rounded-xl border border-slate-200 bg-white text-center text-lg focus:outline-none focus:border-blue-600 shrink-0">
+                    <input type="text" id="cat-name-input" required maxlength="10" placeholder="분류 이름 입력 (예: 쇼핑, 카페)" class="flex-1 min-w-0 h-[42px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                    <button type="submit" id="cat-submit-btn" class="px-4 h-[42px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0 transition">
+                        추가
+                    </button>
+                </div>
+            </form>
+
+            <div>
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-extrabold text-slate-700">등록된 분류 목록</span>
+                    <button type="button" onclick="resetDefaultCategories()" class="text-[11px] font-bold text-slate-400 hover:text-blue-600 transition">기본 5개로 복원</button>
+                </div>
+                <div id="category-list-container" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 5: 상환 입금 기록 ==================== -->
+    <div id="repay-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-16 max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h2 id="repay-modal-title" class="text-lg font-extrabold text-slate-900">상환 입금 기록</h2>
+                    <p id="repay-modal-desc" class="text-xs text-slate-500 mt-0.5"><span class="friend-name-label font-bold text-slate-700">현선</span>님이 나에게 상환(입금)한 금액을 기록합니다.</p>
+                </div>
+                <button onclick="closeModal('repay-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="repay-form" onsubmit="saveRepayment(event)" class="space-y-4 mt-4">
+                <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-50/90 to-teal-50/80 border border-emerald-200/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-emerald-950 flex items-center gap-1">
+                                <i data-lucide="scan-line" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                                <span>이체·송금 캡처 금액 자동 인식</span>
+                            </p>
+                            <p class="text-[10px] text-emerald-700/85 mt-0.5">카카오페이·토스·은행 이체 화면의 금액과 날짜 자동 입력</p>
+                        </div>
+                        <label for="repay-ocr-scan-input" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer shadow-xs transition flex items-center gap-1">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>사진 스캔</span>
+                        </label>
+                        <input type="file" id="repay-ocr-scan-input" accept="image/*" onchange="handleReceiptOCR(event, 'repay')" class="hidden">
+                    </div>
+                    <div id="repay-ocr-progress-box" class="hidden mt-2 pt-2 border-t border-emerald-200/60 flex items-center gap-2 text-[11px] font-bold text-emerald-700">
+                        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin shrink-0"></i>
+                        <span id="repay-ocr-progress-text">이체 내역 분석 중...</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between text-xs">
+                    <span class="text-slate-500 font-semibold">기록 작성자</span>
+                    <span id="repay-modal-author" class="font-extrabold text-emerald-700">나</span>
+                </div>
+
+                <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200/80 overflow-hidden">
+                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                        <label id="repay-amount-label" class="text-xs font-bold text-emerald-900">상환 받은 금액 (원화) <span class="text-rose-500">*</span></label>
+                        <button type="button" onclick="fillRemainingBalance()" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded-md transition shrink-0">
+                            남은 잔액 전액 입력
+                        </button>
+                    </div>
+                    <div class="relative w-full">
+                        <input type="number" id="repay-amount" placeholder="예: 100000" required class="w-full h-[48px] pl-3.5 pr-9 rounded-xl border border-emerald-200 bg-white text-right text-lg font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600">
+                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">원</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">상환 방법</label>
+                        <div class="relative">
+                            <select id="repay-method" class="w-full h-[46px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600 appearance-none">
+                                <option value="카카오페이 송금">카카오페이 송금</option>
+                                <option value="토스 송금">토스 송금</option>
+                                <option value="계좌이체">계좌이체</option>
+                                <option value="현금 전달">현금 전달</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">상환 날짜</label>
+                        <div class="relative w-full h-[46px] px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
+                            <span id="repay-date-display" class="text-xs font-bold text-slate-800 tracking-tight">2026. 12. 5.</span>
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                            <input type="date" id="repay-date" onchange="syncDateDisplay('repay-date', 'repay-date-display')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">상환 메모 (선택)</label>
+                    <input type="text" id="repay-memo" placeholder="예: 1차 중간 정산 입금 확인" class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-700">송금/이체 완료 캡처 (여러 장 가능)</label>
+                        <span id="repay-img-count-badge" class="text-[11px] font-extrabold text-emerald-600 hidden">0장 첨부됨</span>
+                    </div>
+                    <label for="repay-image-input" class="flex items-center justify-center gap-2.5 w-full p-3.5 rounded-2xl border-2 border-dashed border-slate-200 hover:border-emerald-400 bg-slate-50/70 cursor-pointer transition">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-emerald-600 shrink-0">
+                            <i data-lucide="images" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <p class="text-xs font-bold text-slate-700 truncate">이체 증빙 사진 선택 또는 여러 장 추가</p>
+                            <p class="text-[10px] text-slate-400 truncate">송금 완료 화면을 여러 장 첨부해 보관할 수 있습니다</p>
+                        </div>
+                    </label>
+                    <input type="file" id="repay-image-input" accept="image/*" multiple onchange="handleMultiImageUpload(event, 'repay')" class="hidden">
+                    <div id="repay-image-preview-grid" class="hidden grid grid-cols-3 gap-2 mt-2.5"></div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+                    상환 내역 저장하기
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 6: 내 입금 계좌번호 등록/수정 모달 ==================== -->
+    <div id="bank-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">내 입금 계좌번호 설정</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">친구가 정산 탭에서 계좌번호를 바로 복사할 수 있습니다.</p>
+                </div>
+                <button onclick="closeModal('bank-modal')" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveBankAccount(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">은행명 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="bank-name-input" required placeholder="예: 카카오뱅크, 토스뱅크, 국민은행" class="w-full h-[42px] px-3 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">계좌번호 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="bank-number-input" required placeholder="예: 3333-01-2345678" class="w-full h-[42px] px-3 rounded-xl border border-slate-200 text-sm font-extrabold tracking-wide focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">예금주 (선택)</label>
+                    <input type="text" id="bank-holder-input" placeholder="예: 홍길동" class="w-full h-[42px] px-3 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-blue-600">
+                </div>
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeModal('bank-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-xs shadow-sm">계좌 저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 7: 다중 증빙 이미지 갤러리 전체화면 뷰어 ==================== -->
+    <div id="image-viewer-modal" class="fixed inset-0 bg-slate-950/95 z-50 hidden flex flex-col justify-between p-4">
+        <div class="flex items-center justify-between text-white pt-2">
+            <div class="min-w-0 pr-3">
+                <p id="viewer-title" class="text-sm font-bold truncate">증빙 이미지 상세</p>
+                <p id="viewer-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="viewer-counter" class="text-xs font-extrabold bg-white/15 px-2.5 py-1 rounded-full">1 / 1</span>
+                <button onclick="closeModal('image-viewer-modal')" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white hover:bg-white/25 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
+            <button id="viewer-prev-btn" onclick="navigateGallery(-1)" class="hidden absolute left-2 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <img id="viewer-img" src="" alt="증빙 이미지" class="max-w-full max-h-[72vh] rounded-2xl object-contain shadow-2xl transition-all">
+            <button id="viewer-next-btn" onclick="navigateGallery(1)" class="hidden absolute right-2 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div id="viewer-thumb-strip" class="flex items-center justify-center gap-2 overflow-x-auto py-2 no-scrollbar"></div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message" class="truncate">저장되었습니다.</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const FB_CONFIG_STORAGE_KEY = 'trip_money_firebase_config_v1';
+
+        function resolveFirebaseConfig() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const encodedFb = params.get('fb');
+                if (encodedFb) {
+                    const decoded = JSON.parse(decodeURIComponent(escape(atob(encodedFb))));
+                    if (decoded && decoded.apiKey && decoded.projectId) {
+                        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(decoded));
+                        return decoded;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const savedRaw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+                if (savedRaw) {
+                    const parsed = JSON.parse(savedRaw);
+                    if (parsed && parsed.apiKey) return parsed;
+                }
+            } catch (e) {}
+
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                return JSON.parse(__firebase_config);
+            }
+            return DEFAULT_FIREBASE_CONFIG.apiKey ? DEFAULT_FIREBASE_CONFIG : null;
+        }
+
+        const activeFirebaseConfig = resolveFirebaseConfig();
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'trip-money-shanghai-v2';
+
+        let db = null;
+        let auth = null;
+        let currentUserUid = null;
+        let googleUserProfile = null;
+        let sharedDocRef = null;
+        let hasRemoteData = false;
+        let isCloudConnected = false;
+
+        function parseFirebaseConfigInput(rawText) {
+            const text = String(rawText || '').trim();
+            if (!text) return null;
+            try {
+                const direct = JSON.parse(text);
+                if (direct && direct.apiKey) return direct;
+            } catch (e) {}
+
+            const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+            const extracted = {};
+            for (const key of keys) {
+                const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+                const match = text.match(regex);
+                if (match && match[1]) extracted[key] = match[1].trim();
+            }
+            return extracted.apiKey && extracted.projectId ? extracted : null;
+        }
+
+        function saveFirebaseConfigFromUI() {
+            const rawInput = document.getElementById('fb-config-raw-input').value;
+            const parsed = parseFirebaseConfigInput(rawInput);
+            if (!parsed) {
+                showToast('설정값에서 apiKey와 projectId를 찾지 못했습니다.');
+                return;
+            }
+            localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(parsed))));
+            const nextUrl = `${window.location.origin}${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
+            showToast('서버 설정이 저장되었습니다! 실시간 공유를 연결합니다...');
+            setTimeout(() => { window.location.href = nextUrl; }, 500);
+        }
+
+        async function copyShareLinkWithConfig() {
+            const cfg = resolveFirebaseConfig();
+            if (!cfg || !cfg.apiKey) {
+                showToast('먼저 Firebase 설정 코드를 입력해 저장해주세요.');
+                return;
+            }
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+            const shareUrl = `${window.location.origin}${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showToast('연결 링크가 복사되었습니다!');
+            } catch (e) {
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('연결 링크가 복사되었습니다!');
+            }
+        }
+
+        function renderFirebaseConfigSection() {
+            const pill = document.getElementById('fb-config-status-pill');
+            const textarea = document.getElementById('fb-config-raw-input');
+            if (!pill || !textarea) return;
+            const cfg = resolveFirebaseConfig();
+            if (cfg && cfg.apiKey) {
+                pill.textContent = `연결됨 (${cfg.projectId})`;
+                pill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
+                textarea.value = JSON.stringify(cfg, null, 2);
+            } else {
+                pill.textContent = '미연결 (로컬 모드)';
+                pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600';
+            }
+        }
+
+        const LOCAL_STORAGE_KEY = 'trip_money_shanghai_state_v5';
+
+        const CURRENCY_META = {
+            KRW: { code: 'KRW', flag: '🇰🇷', name: '한국 원화', unitLabel: '원화 전용', symbol: '₩', defaultRate: 1 },
+            CNY: { code: 'CNY', flag: '🇨🇳', name: '중국 위안화', unitLabel: '위안', symbol: '¥', defaultRate: 192.5 },
+            JPY: { code: 'JPY', flag: '🇯🇵', name: '일본 엔화', unitLabel: '엔', symbol: '¥', defaultRate: 9.15 },
+            USD: { code: 'USD', flag: '🇺🇸', name: '미국 달러', unitLabel: '달러', symbol: '$', defaultRate: 1385.0 },
+            EUR: { code: 'EUR', flag: '🇪🇺', name: '유럽 유로', unitLabel: '유로', symbol: '€', defaultRate: 1495.0 },
+            VND: { code: 'VND', flag: '🇻🇳', name: '베트남 동', unitLabel: '동', symbol: '₫', defaultRate: 0.055 },
+            TWD: { code: 'TWD', flag: '🇹🇼', name: '대만 달러', unitLabel: '대만달러', symbol: 'NT$', defaultRate: 42.8 },
+            THB: { code: 'THB', flag: '🇹🇭', name: '태국 바트', unitLabel: '바트', symbol: '฿', defaultRate: 40.2 }
+        };
+
+        const DEFAULT_CATEGORIES = [
+            { name: '식비', icon: '🍜', bg: 'bg-orange-50' },
+            { name: '교통', icon: '🚕', bg: 'bg-amber-50' },
+            { name: '숙박', icon: '🏨', bg: 'bg-indigo-50' },
+            { name: '관광', icon: '🎟️', bg: 'bg-purple-50' },
+            { name: '기타', icon: '🧾', bg: 'bg-slate-100' }
+        ];
+
+        const EMOJI_PRESETS = ['🍜', '🚕', '🏨', '🎟️', '🧾', '☕', '🛍️', '🎁', '✈️', '🏥', '🎬', '🍻', '🍰', '⛽'];
+        const BG_PALETTE = ['bg-orange-50', 'bg-amber-50', 'bg-indigo-50', 'bg-purple-50', 'bg-slate-100', 'bg-emerald-50', 'bg-pink-50', 'bg-sky-50'];
+
+        const defaultAccounts = {
+            me: { role: 'me', name: '나', pin: null, isConfigured: false, googleEmail: null, googleUid: null },
+            friend: { role: 'friend', name: '현선', pin: null, isConfigured: false, googleEmail: null, googleUid: null }
+        };
+
+        const defaultExpenses = [
+            {
+                id: 'exp-1',
+                title: '동방명주 전망대 입장권 (현선 몫)',
+                category: '관광',
+                currency: 'CNY',
+                splitMode: 'full',
+                originalAmount: 199,
+                originalTotalAmount: 199,
+                krwAmount: 38308,
+                krwTotalAmount: 38308,
+                rateApplied: 192.5,
+                date: '2026-12-02',
+                memo: '알리페이 대리 결제 완료',
+                authorRole: 'me',
+                authorName: '나',
+                images: []
+            },
+            {
+                id: 'exp-2',
+                title: '난징동루 하이디라오 저녁 식사',
+                category: '식비',
+                currency: 'CNY',
+                splitMode: 'half',
+                originalAmount: 160,
+                originalTotalAmount: 320,
+                krwAmount: 30800,
+                krwTotalAmount: 61600,
+                rateApplied: 192.5,
+                date: '2026-12-03',
+                memo: '총 320위안 결제 (더치페이 1/2 정산)',
+                authorRole: 'me',
+                authorName: '나',
+                images: []
+            },
+            {
+                id: 'exp-3',
+                title: '디즈니랜드 우선탑승권 (DPA)',
+                category: '관광',
+                currency: 'CNY',
+                splitMode: 'full',
+                originalAmount: 540,
+                originalTotalAmount: 540,
+                krwAmount: 103950,
+                krwTotalAmount: 103950,
+                rateApplied: 192.5,
+                date: '2026-12-04',
+                memo: '현선 요청으로 대신 구매',
+                authorRole: 'me',
+                authorName: '나',
+                images: []
+            }
+        ];
+
+        const defaultRepayments = [
+            {
+                id: 'rep-1',
+                amount: 100000,
+                method: '카카오페이 송금',
+                date: '2026-12-03',
+                memo: '1차 중간 정산 입금 완료',
+                authorRole: 'me',
+                authorName: '나',
+                images: []
+            }
+        ];
+
+        let state = {
+            currentTab: 'home',
+            activeRole: 'me',
+            tripTitle: '상하이 정산',
+            baseCurrency: 'CNY',
+            accounts: JSON.parse(JSON.stringify(defaultAccounts)),
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            bankAccount: { bankName: '', accountNumber: '', holderName: '' },
+            exchangeRate: 192.5,
+            currencyRates: { CNY: 192.5, JPY: 9.15, USD: 1385.0, EUR: 1495.0, VND: 0.055, TWD: 42.8, THB: 40.2 },
+            cardFeePercent: 0,
+            liveRateUpdatedAt: null,
+            searchQuery: '',
+            expenses: [...defaultExpenses],
+            repayments: [...defaultRepayments],
+            systemNotifications: [],
+            notificationsEnabled: true,
+            seenNotificationIds: []
+        };
+
+        let tempExpImages = [];
+        let tempRepayImages = [];
+        let galleryState = { images: [], index: 0, title: '', subtitle: '' };
+        let selectedPresetCurrency = 'CNY';
+
+        function getCurrencyInfo(code) { return CURRENCY_META[code] || CURRENCY_META.KRW; }
+        function formatForeignAmount(code, amount) {
+            const info = getCurrencyInfo(code);
+            return `${info.symbol}${Number(amount || 0).toLocaleString('ko-KR')}`;
+        }
+        function getBaseRateForCurrency(code) {
+            if (!code || code === 'KRW') return 1;
+            if (code === state.baseCurrency && state.exchangeRate > 0) return Number(state.exchangeRate);
+            return Number(state.currencyRates?.[code] || getCurrencyInfo(code).defaultRate);
+        }
+        function getEffectiveRateForCurrency(code) {
+            if (!code || code === 'KRW') return 1;
+            const base = getBaseRateForCurrency(code);
+            const fee = Number(state.cardFeePercent) || 0;
+            const eff = base * (1 + fee / 100);
+            return eff < 1 ? Number(eff.toFixed(4)) : Number(eff.toFixed(2));
+        }
+        function getEffectiveRate() { return getEffectiveRateForCurrency(state.baseCurrency); }
+
+        function openExpenseDetailModal(id) {
+            const item = state.expenses.find(e => e.id === id);
+            if (!item) return;
+
+            const meta = getCategoryMeta(item.category);
+            const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
+            const isHalf = item.splitMode === 'half';
+            const isForeign = item.currency && item.currency !== 'KRW';
+            const imgs = normalizeImagesArray(item);
+
+            const iconEl = document.getElementById('detail-exp-icon');
+            iconEl.className = `w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-xl shrink-0`;
+            iconEl.textContent = meta.icon;
+
+            document.getElementById('detail-exp-category-date').textContent = `${item.date} · ${item.category}`;
+            document.getElementById('detail-exp-title').textContent = item.title;
+            document.getElementById('detail-exp-krw').textContent = formatKRW(item.krwAmount);
+
+            document.getElementById('detail-exp-split-label').textContent = isHalf
+                ? `더치페이 1/2 정산 (총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)})`
+                : '전액 청구 (100%)';
+
+            document.getElementById('detail-exp-foreign-label').textContent = isForeign
+                ? formatForeignAmount(item.currency, item.originalAmount)
+                : '원화 정산';
+
+            document.getElementById('detail-exp-author').textContent = authorLabel;
+
+            const rateRow = document.getElementById('detail-exp-rate-row');
+            if (isForeign) {
+                rateRow.classList.remove('hidden');
+                document.getElementById('detail-exp-rate').textContent = `1 ${item.currency} = ${item.rateApplied || getEffectiveRateForCurrency(item.currency)}원`;
+            } else {
+                rateRow.classList.add('hidden');
+            }
+
+            const memoRow = document.getElementById('detail-exp-memo-row');
+            if (item.memo && item.memo.trim()) {
+                memoRow.classList.remove('hidden');
+                document.getElementById('detail-exp-memo').textContent = item.memo;
+            } else {
+                memoRow.classList.add('hidden');
+            }
+
+            const imgSec = document.getElementById('detail-exp-images-section');
+            const imgGrid = document.getElementById('detail-exp-images-grid');
+            if (imgs.length > 0) {
+                const galId = 'detail_gal_' + item.id;
+                window.__galleryRegistry = window.__galleryRegistry || {};
+                window.__galleryRegistry[galId] = {
+                    images: imgs,
+                    title: item.title,
+                    subtitle: `${formatKRW(item.krwAmount)} · 작성자: ${authorLabel}`
+                };
+                imgSec.classList.remove('hidden');
+                imgGrid.innerHTML = imgs.map((src, idx) => `
+                    <button type="button" onclick="openGalleryViewer('${galId}', ${idx})" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img src="${src}" alt="증빙 ${idx + 1}" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1 right-1 bg-slate-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${idx + 1}</span>
+                    </button>
+                `).join('');
+            } else {
+                imgSec.classList.add('hidden');
+                imgGrid.innerHTML = '';
+            }
+
+            document.getElementById('detail-btn-edit').onclick = () => {
+                closeModal('expense-detail-modal');
+                requestEditExpense(item.id);
+            };
+            document.getElementById('detail-btn-delete').onclick = () => {
+                closeModal('expense-detail-modal');
+                requestDeleteExpense(item.id);
+            };
+
+            document.getElementById('expense-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openTripSettingsModal() {
+            selectedPresetCurrency = state.baseCurrency || 'KRW';
+            document.getElementById('trip-title-input').value = state.tripTitle || '상하이 정산';
+            renderCurrencyPresetGrid();
+            document.getElementById('trip-settings-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderCurrencyPresetGrid() {
+            const grid = document.getElementById('currency-preset-grid');
+            if (!grid) return;
+            grid.innerHTML = Object.values(CURRENCY_META).map(item => {
+                const isSelected = selectedPresetCurrency === item.code;
+                return `
+                    <button type="button" onclick="selectCurrencyPreset('${item.code}')" class="p-3 rounded-xl border-2 text-left transition ${isSelected ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-base">${item.flag}</span>
+                            <span class="text-[10px] font-extrabold ${isSelected ? 'text-blue-600' : 'text-slate-400'}">${item.code}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900 mt-1">${item.name}</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${item.code === 'KRW' ? '환율 계산 없이 원화만 사용' : `기준 1 ${item.code} ≈ ${getBaseRateForCurrency(item.code)}원`}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCurrencyPreset(code) {
+            selectedPresetCurrency = code;
+            renderCurrencyPresetGrid();
+        }
+
+        function saveTripSettings(e) {
+            e.preventDefault();
+            const newTitle = document.getElementById('trip-title-input').value.trim() || '상하이 정산';
+            state.tripTitle = newTitle;
+            state.baseCurrency = selectedPresetCurrency;
+            if (selectedPresetCurrency !== 'KRW') {
+                state.exchangeRate = getBaseRateForCurrency(selectedPresetCurrency);
+                fetchLiveExchangeRate(false, selectedPresetCurrency);
+            }
+            saveSharedState();
+            closeModal('trip-settings-modal');
+            render();
+            showToast(`'${newTitle}' (${getCurrencyInfo(selectedPresetCurrency).name}) 모드로 설정되었습니다.`);
+        }
+
+        function triggerBrowserSystemNotification(title, body) {
+            if (!state.notificationsEnabled || typeof Notification === 'undefined') return;
+            if (Notification.permission === 'granted') {
+                try { new Notification(title, { body }); } catch (e) {}
+            }
+        }
+
+        async function requestBrowserNotificationPermission() {
+            if (typeof Notification === 'undefined') return showToast('현재 브라우저는 기기 푸시 알림을 지원하지 않습니다.');
+            const perm = await Notification.requestPermission();
+            updateNotificationModalUI();
+            showToast(perm === 'granted' ? '기기 알림 권한이 허용되었습니다.' : '브라우저 설정에서 알림 권한을 허용해 주세요.');
+        }
+
+        function toggleNotificationSetting() {
+            state.notificationsEnabled = !state.notificationsEnabled;
+            saveLocalState();
+            updateNotificationModalUI();
+            render();
+            if (state.notificationsEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                requestBrowserNotificationPermission();
+            } else {
+                showToast(state.notificationsEnabled ? '정산 자동 알림 수신이 켜졌습니다.' : '정산 자동 알림 수신이 꺼졌습니다.');
+            }
+        }
+
+        function publishSystemNotification(type, title, body, targetRole = 'all') {
+            const notif = {
+                id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                type,
+                title,
+                body,
+                targetRole,
+                createdAt: Date.now(),
+                dateLabel: getTodayString()
+            };
+            state.systemNotifications = [notif, ...(state.systemNotifications || [])].slice(0, 20);
+            if (!state.seenNotificationIds.includes(notif.id)) state.seenNotificationIds.push(notif.id);
+        }
+
+        function sendSystemRemindNotification() {
+            if (state.activeRole !== 'me') return;
+            publishSystemNotification('system-remind', 'TRIP MONEY 정기 정산 안내', '정산 내역 확인 시기입니다. 정산·상환 탭에서 내역을 확인해 보세요.', 'friend');
+            saveSharedState();
+            updateNotificationModalUI();
+            showToast('시스템 정기 정산 안내 알림이 발송되었습니다.');
+        }
+
+        function processIncomingNotifications() {
+            const list = state.systemNotifications || [];
+            const unseenForMe = list.filter(n => !state.seenNotificationIds.includes(n.id) && (!n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole));
+            if (unseenForMe.length > 0 && state.notificationsEnabled) {
+                triggerBrowserSystemNotification(unseenForMe[0].title, unseenForMe[0].body);
+            }
+        }
+
+        function getUnreadNotifications() {
+            return (state.systemNotifications || []).filter(n => !state.seenNotificationIds.includes(n.id) && (!n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole));
+        }
+
+        function markAllNotificationsRead() {
+            const allIds = (state.systemNotifications || []).map(n => n.id);
+            state.seenNotificationIds = Array.from(new Set([...state.seenNotificationIds, ...allIds]));
+            saveLocalState();
+            updateNotificationModalUI();
+            render();
+        }
+
+        function dismissSingleNotification(notifId) {
+            if (!state.seenNotificationIds.includes(notifId)) {
+                state.seenNotificationIds.push(notifId);
+                saveLocalState();
+                render();
+            }
+        }
+
+        function openNotificationModal() {
+            updateNotificationModalUI();
+            document.getElementById('notification-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateNotificationModalUI() {
+            const toggleBtn = document.getElementById('notif-toggle-btn');
+            if (toggleBtn) {
+                toggleBtn.className = state.notificationsEnabled
+                    ? 'w-12 h-7 rounded-full bg-blue-600 p-1 transition-colors flex items-center justify-end shrink-0'
+                    : 'w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start shrink-0';
+            }
+            const permEl = document.getElementById('browser-perm-status');
+            if (permEl) {
+                if (typeof Notification === 'undefined') permEl.textContent = '기기 푸시 권한: 브라우저 미지원';
+                else if (Notification.permission === 'granted') { permEl.textContent = '기기 푸시 권한: 허용됨'; permEl.className = 'text-emerald-600 font-bold'; }
+                else if (Notification.permission === 'denied') { permEl.textContent = '기기 푸시 권한: 차단됨'; permEl.className = 'text-rose-500 font-bold'; }
+                else permEl.textContent = '기기 푸시 권한: 미설정';
+            }
+            const ownerBox = document.getElementById('owner-remind-trigger-box');
+            if (ownerBox) ownerBox.classList.toggle('hidden', state.activeRole !== 'me');
+
+            const listEl = document.getElementById('notification-history-list');
+            if (listEl) {
+                const visibleList = (state.systemNotifications || []).filter(n => !n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole);
+                listEl.innerHTML = visibleList.length === 0
+                    ? `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100"><p class="text-xs font-bold text-slate-400">수신된 정산 알림이 없습니다.</p></div>`
+                    : visibleList.map(n => {
+                        const isUnread = !state.seenNotificationIds.includes(n.id);
+                        return `
+                            <div class="p-3 rounded-2xl border ${isUnread ? 'bg-blue-50/70 border-blue-200' : 'bg-white border-slate-100'} space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5">
+                                        ${isUnread ? '<span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>' : ''}
+                                        ${n.title}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 shrink-0">${n.dateLabel || ''}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
+                            </div>
+                        `;
+                    }).join('');
+            }
+        }
+
+        function getCategoryMeta(catName) {
+            return (state.categories || DEFAULT_CATEGORIES).find(c => c.name === catName) || { name: catName || '기타', icon: '🧾', bg: 'bg-slate-100' };
+        }
+
+        function renderCategorySelectOptions(selectedValue = null) {
+            const selectEl = document.getElementById('exp-category');
+            if (!selectEl) return;
+            const list = state.categories && state.categories.length > 0 ? state.categories : DEFAULT_CATEGORIES;
+            const currentVal = selectedValue || selectEl.value || list[0].name;
+            let optionsHtml = list.map(cat => `<option value="${cat.name}">${cat.icon} ${cat.name}</option>`).join('');
+            if (currentVal && !list.some(c => c.name === currentVal)) optionsHtml += `<option value="${currentVal}">🧾 ${currentVal}</option>`;
+            selectEl.innerHTML = optionsHtml;
+            selectEl.value = currentVal;
+        }
+
+        function openCategoryManagerModal() {
+            resetCategoryForm();
+            renderEmojiPresets();
+            renderCategoryManagerList();
+            document.getElementById('category-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderEmojiPresets() {
+            const container = document.getElementById('cat-emoji-presets');
+            if (!container) return;
+            container.innerHTML = EMOJI_PRESETS.map(emoji => `
+                <button type="button" onclick="selectCategoryEmoji('${emoji}')" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:border-blue-500 flex items-center justify-center text-base shrink-0 transition">${emoji}</button>
+            `).join('');
+        }
+
+        function selectCategoryEmoji(emoji) { document.getElementById('cat-icon-input').value = emoji; }
+
+        function resetCategoryForm() {
+            document.getElementById('cat-edit-index').value = '-1';
+            document.getElementById('cat-form-title').textContent = '새 분류 추가';
+            document.getElementById('cat-edit-cancel-btn').classList.add('hidden');
+            document.getElementById('cat-icon-input').value = '🧾';
+            document.getElementById('cat-name-input').value = '';
+            document.getElementById('cat-submit-btn').textContent = '추가';
+        }
+
+        function startEditCategory(index) {
+            const cat = state.categories[index];
+            if (!cat) return;
+            document.getElementById('cat-edit-index').value = String(index);
+            document.getElementById('cat-form-title').textContent = `'${cat.name}' 분류 수정`;
+            document.getElementById('cat-edit-cancel-btn').classList.remove('hidden');
+            document.getElementById('cat-icon-input').value = cat.icon || '🧾';
+            document.getElementById('cat-name-input').value = cat.name;
+            document.getElementById('cat-submit-btn').textContent = '수정';
+            document.getElementById('cat-name-input').focus();
+        }
+
+        function saveCategoryItem(e) {
+            e.preventDefault();
+            const editIdx = parseInt(document.getElementById('cat-edit-index').value, 10);
+            const iconVal = (document.getElementById('cat-icon-input').value || '🧾').trim();
+            const nameVal = document.getElementById('cat-name-input').value.trim();
+            if (!nameVal) return showToast('분류 이름을 입력해주세요.');
+
+            const duplicateIdx = state.categories.findIndex(c => c.name === nameVal);
+            if (duplicateIdx !== -1 && duplicateIdx !== editIdx) return showToast('이미 존재하는 분류 이름입니다.');
+
+            if (editIdx >= 0 && state.categories[editIdx]) {
+                const oldName = state.categories[editIdx].name;
+                state.categories[editIdx] = { ...state.categories[editIdx], icon: iconVal, name: nameVal };
+                if (oldName !== nameVal) {
+                    state.expenses.forEach(exp => { if (exp.category === oldName) exp.category = nameVal; });
+                }
+                showToast(`'${nameVal}' 분류가 수정되었습니다.`);
+            } else {
+                state.categories.push({ name: nameVal, icon: iconVal, bg: BG_PALETTE[state.categories.length % BG_PALETTE.length] });
+                showToast(`'${nameVal}' 분류가 추가되었습니다.`);
+            }
+            resetCategoryForm();
+            renderCategoryManagerList();
+            renderCategorySelectOptions(nameVal);
+            saveSharedState();
+            render();
+        }
+
+        function deleteCategoryItem(index) {
+            if (state.categories.length <= 1) return showToast('최소 1개 이상의 분류가 필요합니다.');
+            const target = state.categories[index];
+            if (!target) return;
+            state.categories.splice(index, 1);
+            resetCategoryForm();
+            renderCategoryManagerList();
+            renderCategorySelectOptions();
+            saveSharedState();
+            render();
+            showToast(`'${target.name}' 분류가 삭제되었습니다.`);
+        }
+
+        function resetDefaultCategories() {
+            state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            resetCategoryForm();
+            renderCategoryManagerList();
+            renderCategorySelectOptions('식비');
+            saveSharedState();
+            render();
+            showToast('기본 분류 5개로 복원되었습니다.');
+        }
+
+        function renderCategoryManagerList() {
+            const container = document.getElementById('category-list-container');
+            if (!container) return;
+            container.innerHTML = state.categories.map((cat, idx) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-lg ${cat.bg || 'bg-slate-100'} flex items-center justify-center text-base shrink-0">${cat.icon}</span>
+                        <span class="text-xs font-extrabold text-slate-800 truncate">${cat.name}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="startEditCategory(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-[11px] font-bold text-slate-600 transition">수정</button>
+                        <button type="button" onclick="deleteCategoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600 transition">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatKRW(num) { return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원'; }
+        function formatKoreanDateDisplay(isoStr) {
+            if (!isoStr) return '';
+            const parts = isoStr.split('-');
+            return parts.length === 3 ? `${parts[0]}. ${Number(parts[1])}. ${Number(parts[2])}.` : isoStr;
+        }
+        function syncDateDisplay(inputId, displayId) {
+            const val = document.getElementById(inputId).value;
+            const displayEl = document.getElementById(displayId);
+            if (displayEl && val) displayEl.textContent = formatKoreanDateDisplay(val);
+        }
+        function getTodayString() {
+            const d = new Date();
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        }
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        function getActiveAccount() { return state.accounts[state.activeRole] || state.accounts.me; }
+        function getFriendName() { return state.accounts.friend?.name || '현선'; }
+        function isAccountConfigured(acc) { return Boolean(acc && (acc.googleUid || acc.googleEmail || googleUserProfile)); }
+        function isCurrentUserGoogleOwner(acc) {
+            if (!acc || !googleUserProfile) return false;
+            return Boolean((acc.googleUid && acc.googleUid === googleUserProfile.uid) || (acc.googleEmail && googleUserProfile.email && acc.googleEmail.toLowerCase() === googleUserProfile.email.toLowerCase()));
+        }
+        function normalizeImagesArray(item) {
+            if (!item) return [];
+            if (Array.isArray(item.images)) return item.images.filter(Boolean);
+            if (item.imageUrl) return [item.imageUrl];
+            return [];
+        }
+
+        async function fetchLiveExchangeRate(manualTrigger = false, targetCode = null) {
+            const currencyCode = targetCode || (state.baseCurrency === 'KRW' ? 'CNY' : state.baseCurrency);
+            if (currencyCode === 'KRW') return;
+            try {
+                const res = await fetch(`https://open.er-api.com/v6/latest/${currencyCode}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const krwRate = data?.rates?.KRW;
+                if (typeof krwRate === 'number' && krwRate > 0) {
+                    const roundedRate = krwRate < 1 ? Number(krwRate.toFixed(4)) : Number(krwRate.toFixed(2));
+                    state.currencyRates = state.currencyRates || {};
+                    state.currencyRates[currencyCode] = roundedRate;
+                    if (state.baseCurrency === currencyCode) state.exchangeRate = roundedRate;
+                    state.liveRateUpdatedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+                    saveSharedState();
+                    render();
+                    if (manualTrigger) showToast(`실시간 시장 환율 반영 완료: 1 ${currencyCode} = ${roundedRate}원`);
+                }
+            } catch (err) {
+                if (manualTrigger) showToast('실시간 환율 조회에 실패했습니다.');
+            }
+        }
+
+        function parseReceiptTextForAmountAndDate(rawText) {
+            const text = String(rawText || '');
+            let detectedCurrency = null;
+            let detectedAmount = null;
+            let detectedDate = null;
+
+            const dateMatch = text.match(/(20\d{2})\s*[-./년]\s*(0?[1-9]|1[0-2])\s*[-./월]\s*(0?[1-9]|[12]\d|3[01])/);
+            if (dateMatch) detectedDate = `${dateMatch[1]}-${String(dateMatch[2]).padStart(2, '0')}-${String(dateMatch[3]).padStart(2, '0')}`;
+
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const finalAmountKeywords = /(최종\s*결제\s*금액|실\s*결제\s*금액|총\s*결제\s*금액|결제\s*금액|합\s*계|총\s*액|이체\s*금액|송금\s*금액|입금\s*금액|보낸\s*금액|grand\s*total|total\s*amount|total|amount\s*paid)/i;
+            const discountOrOriginalKeywords = /(할인|쿠폰|캐시|포인트|적립|상품\s*금액|주문\s*금액|정가|원가)/i;
+
+            const extractNumberFromSegment = (seg) => {
+                const usdM = seg.match(/(?:\$|USD)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
+                if (usdM) return { currency: 'USD', amount: parseFloat(usdM[1].replace(/,/g, '')) };
+                const eurM = seg.match(/(?:€|EUR)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
+                if (eurM) return { currency: 'EUR', amount: parseFloat(eurM[1].replace(/,/g, '')) };
+                const cnyM = seg.match(/(?:¥|￥|CNY|RMB)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) || seg.match(/([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:元|위안|CNY|RMB)/i);
+                if (cnyM) return { currency: state.baseCurrency === 'JPY' ? 'JPY' : 'CNY', amount: parseFloat(cnyM[1].replace(/,/g, '')) };
+                const cleanSeg = seg.replace(/-\s*[0-9,]+(?:\.[0-9]+)?\s*원?/g, '');
+                const krwM = cleanSeg.match(/(?:₩|KRW)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})/i) || cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/);
+                if (krwM) return { currency: 'KRW', amount: parseFloat(krwM[1].replace(/,/g, '')) };
+                const numM = cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]{3,8}(?:\.[0-9]{1,2})?)/);
+                if (numM) {
+                    const val = parseFloat(numM[1].replace(/,/g, ''));
+                    if (!isNaN(val) && val > 0) return { currency: String(numM[1]).includes('.') ? (state.baseCurrency !== 'KRW' ? state.baseCurrency : 'CNY') : 'KRW', amount: val };
+                }
+                return null;
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (finalAmountKeywords.test(line) && !/결제\s*방법|결제\s*수단|결제\s*완료/.test(line)) {
+                    const hit = extractNumberFromSegment(line + ' ' + (lines[i + 1] || ''));
+                    if (hit && hit.amount > 0) {
+                        detectedCurrency = hit.currency;
+                        detectedAmount = hit.amount;
+                        break;
+                    }
+                }
+            }
+
+            if (detectedAmount === null) {
+                const filteredText = lines.filter(l => !discountOrOriginalKeywords.test(l) && !/-\s*[0-9,]+/.test(l)).join('\n');
+                const krwMatches = [...filteredText.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/g)].map(m => parseFloat(m[1].replace(/,/g, ''))).filter(v => v >= 100);
+                if (krwMatches.length > 0) {
+                    detectedCurrency = 'KRW';
+                    detectedAmount = krwMatches[krwMatches.length - 1];
+                }
+            }
+
+            return { detectedCurrency, detectedAmount, detectedDate };
+        }
+
+        async function handleReceiptOCR(event, targetType = 'exp') {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const isRepay = targetType === 'repay';
+            const progressBox = document.getElementById(isRepay ? 'repay-ocr-progress-box' : 'ocr-progress-box');
+            const progressText = document.getElementById(isRepay ? 'repay-ocr-progress-text' : 'ocr-progress-text');
+            progressBox.classList.remove('hidden');
+            progressText.textContent = '사진 분석 중...';
+
+            try {
+                const compressed = await compressImageFile(file);
+                if (isRepay) { tempRepayImages.push(compressed); renderMultiImagePreviews('repay'); }
+                else { tempExpImages.push(compressed); renderMultiImagePreviews('exp'); }
+
+                if (typeof Tesseract !== 'undefined') {
+                    const result = await Tesseract.recognize(compressed, 'eng+kor+chi_sim');
+                    const { detectedCurrency, detectedAmount, detectedDate } = parseReceiptTextForAmountAndDate(result?.data?.text || '');
+                    if (isRepay) {
+                        if (detectedAmount > 0) document.getElementById('repay-amount').value = Math.round(detectedAmount);
+                        if (detectedDate) { document.getElementById('repay-date').value = detectedDate; syncDateDisplay('repay-date', 'repay-date-display'); }
+                    } else {
+                        if (detectedCurrency) document.getElementById('exp-currency').value = detectedCurrency;
+                        if (detectedAmount > 0) { document.getElementById('exp-amount').value = detectedAmount; updateExpensePreview(); }
+                        if (detectedDate) { document.getElementById('exp-date').value = detectedDate; syncDateDisplay('exp-date', 'exp-date-display'); }
+                    }
+                    showToast(detectedAmount ? '금액과 날짜가 자동 입력되었습니다.' : '사진이 첨부되었습니다.');
+                }
+            } catch (e) {
+                showToast('사진이 첨부되었습니다.');
+            } finally {
+                progressBox.classList.add('hidden');
+                event.target.value = '';
+            }
+        }
+
+        function openBankModal() {
+            document.getElementById('bank-name-input').value = state.bankAccount?.bankName || '';
+            document.getElementById('bank-number-input').value = state.bankAccount?.accountNumber || '';
+            document.getElementById('bank-holder-input').value = state.bankAccount?.holderName || '';
+            document.getElementById('bank-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function saveBankAccount(e) {
+            e.preventDefault();
+            const bankName = document.getElementById('bank-name-input').value.trim();
+            const accountNumber = document.getElementById('bank-number-input').value.trim();
+            const holderName = document.getElementById('bank-holder-input').value.trim();
+            if (!bankName || !accountNumber) return showToast('은행명과 계좌번호를 입력해주세요.');
+            state.bankAccount = { bankName, accountNumber, holderName };
+            saveSharedState();
+            closeModal('bank-modal');
+            render();
+            showToast('입금 계좌번호가 저장되었습니다.');
+        }
+
+        async function copyBankAccount() {
+            const { bankName, accountNumber, holderName } = state.bankAccount || {};
+            if (!accountNumber) return openBankModal();
+            const copyText = `${bankName} ${accountNumber}${holderName ? ` (${holderName})` : ''}`;
+            try { await navigator.clipboard.writeText(copyText); } catch (e) {}
+            showToast(`계좌 복사 완료: ${copyText}`);
+        }
+
+        function exportLedgerCSV() {
+            const rows = [['구분', '날짜', '분류/수단', '항목내용', '청구방식', '통화', '원금', '적용환율', '원화금액', '작성자', '메모']];
+            state.expenses.forEach(exp => rows.push(['받을돈', exp.date, exp.category, exp.title, exp.splitMode === 'half' ? '더치페이(1/2)' : '전액청구', exp.currency, exp.originalAmount, exp.rateApplied || 1, exp.krwAmount, exp.authorName || '나', exp.memo || '']));
+            state.repayments.forEach(rep => rows.push(['상환입금', rep.date, rep.method, `${getFriendName()} 상환`, '-', 'KRW', rep.amount, 1, rep.amount, rep.authorName || '나', rep.memo || '']));
+            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TRIP_MONEY_${state.tripTitle || '정산내역'}_${getTodayString()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TRIP_MONEY_전체백업_${getTodayString()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('전체 백업(JSON) 파일이 저장되었습니다.');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    state = { ...state, ...parsed };
+                    saveSharedState();
+                    closeModal('account-modal');
+                    render();
+                    showToast('백업 파일에서 복원되었습니다!');
+                } catch (err) {
+                    showToast('올바른 JSON 백업 파일이 아닙니다.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function requestResetLedger() {
+            state.expenses = [];
+            state.repayments = [];
+            closeModal('account-modal');
+            saveSharedState();
+            showToast('새 정산을 위해 모든 내역이 초기화되었습니다.');
+            render();
+        }
+
+        function assignGoogleUserRole(user) {
+            if (!user || user.isAnonymous) return;
+            const meAcc = state.accounts.me;
+            const friendAcc = state.accounts.friend;
+            const isMe = (meAcc.googleUid && meAcc.googleUid === user.uid) || (meAcc.googleEmail && user.email && meAcc.googleEmail.toLowerCase() === user.email.toLowerCase());
+            const isFriend = (friendAcc.googleUid && friendAcc.googleUid === user.uid) || (friendAcc.googleEmail && user.email && friendAcc.googleEmail.toLowerCase() === user.email.toLowerCase());
+
+            if (isMe) {
+                state.activeRole = 'me';
+            } else if (isFriend) {
+                state.activeRole = 'friend';
+            } else if (!meAcc.googleUid && !meAcc.googleEmail) {
+                state.activeRole = 'me';
+                state.accounts.me = {
+                    ...meAcc,
+                    name: user.displayName || meAcc.name,
+                    googleEmail: user.email || null,
+                    googleUid: user.uid,
+                    isConfigured: true
+                };
+            } else if (!friendAcc.googleUid && !friendAcc.googleEmail) {
+                state.activeRole = 'friend';
+                state.accounts.friend = {
+                    ...friendAcc,
+                    name: user.displayName || friendAcc.name,
+                    googleEmail: user.email || null,
+                    googleUid: user.uid,
+                    isConfigured: true
+                };
+            }
+        }
+
+        async function handleGoogleSignIn() {
+            if (!auth) return showToast('Firebase 설정을 먼저 연결해주세요.');
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                if (!user) return;
+                googleUserProfile = { uid: user.uid, email: user.email || '', displayName: user.displayName || '' };
+                assignGoogleUserRole(user);
+                saveSharedState();
+                openAccountModal();
+                render();
+                showToast(`Google 로그인 완료 (${user.email})`);
+            } catch (err) {
+                showToast('Google 로그인에 실패했습니다.');
+            }
+        }
+
+        async function handleGoogleSignOut() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                googleUserProfile = null;
+                state.activeRole = 'me';
+                await signInAnonymously(auth);
+                openAccountModal();
+                render();
+                showToast('Google 로그아웃 되었습니다.');
+            } catch (e) {}
+        }
+
+        function updateSimpleDisplayNames() {
+            const meVal = document.getElementById('simple-me-name').value.trim() || '나';
+            const friendVal = document.getElementById('simple-friend-name').value.trim() || '현선';
+            const oldMe = state.accounts.me.name;
+            const oldFriend = state.accounts.friend.name;
+
+            state.accounts.me.name = meVal;
+            state.accounts.friend.name = friendVal;
+
+            state.expenses.forEach(item => {
+                if (item.authorRole === 'me' || item.authorName === oldMe) item.authorName = meVal;
+                if (item.authorRole === 'friend' || item.authorName === oldFriend) item.authorName = friendVal;
+            });
+            state.repayments.forEach(item => {
+                if (item.authorRole === 'me' || item.authorName === oldMe) item.authorName = meVal;
+                if (item.authorRole === 'friend' || item.authorName === oldFriend) item.authorName = friendVal;
+            });
+
+            saveSharedState();
+            render();
+            showToast('표시 이름이 저장되었습니다.');
+        }
+
+        function renderGoogleAuthSection() {
+            const badgeEl = document.getElementById('google-auth-status-badge');
+            const infoEl = document.getElementById('google-signed-in-info');
+            const btnEl = document.getElementById('google-signin-btn');
+            const meInput = document.getElementById('simple-me-name');
+            const friendInput = document.getElementById('simple-friend-name');
+            if (meInput) meInput.value = state.accounts.me?.name || '나';
+            if (friendInput) friendInput.value = state.accounts.friend?.name || '현선';
+            if (!badgeEl || !infoEl || !btnEl) return;
+            if (googleUserProfile) {
+                badgeEl.textContent = '자동 로그인 유지중';
+                badgeEl.className = 'text-[10px] font-extrabold text-emerald-600';
+                infoEl.classList.remove('hidden');
+                document.getElementById('google-user-name').textContent = googleUserProfile.displayName || 'Google 사용자';
+                document.getElementById('google-user-email').textContent = googleUserProfile.email || '';
+                btnEl.classList.add('hidden');
+            } else {
+                badgeEl.textContent = '미연결';
+                badgeEl.className = 'text-[10px] font-bold text-slate-400';
+                infoEl.classList.add('hidden');
+                btnEl.classList.remove('hidden');
+            }
+        }
+
+        function saveLocalState() {
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = { ...state, ...parsed };
+            } catch (e) {}
+        }
+
+        async function uploadImagesToCloudChunks(items) {
+            if (!db) return items;
+            const processed = [];
+            for (const item of items) {
+                const imgs = normalizeImagesArray(item);
+                const imgRefs = [];
+                for (let idx = 0; idx < imgs.length; idx++) {
+                    const imgData = imgs[idx];
+                    if (typeof imgData === 'string' && imgData.startsWith('data:image')) {
+                        const chunkId = `${item.id}_img_${idx}_${imgData.length}`;
+                        const chunkRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_images', chunkId);
+                        await setDoc(chunkRef, { data: imgData, updatedAt: Date.now() }, { merge: true });
+                        imgRefs.push(`cloud_img:${chunkId}`);
+                    } else {
+                        imgRefs.push(imgData);
+                    }
+                }
+                const { imageUrl, ...rest } = item;
+                processed.push({ ...rest, images: imgRefs });
+            }
+            return processed;
+        }
+
+        async function hydrateItemsWithImageChunks(items) {
+            if (!Array.isArray(items)) return [];
+            const hydrated = [];
+            for (const item of items) {
+                const rawImgs = normalizeImagesArray(item);
+                const resolvedImgs = [];
+                for (const entry of rawImgs) {
+                    if (typeof entry === 'string' && entry.startsWith('cloud_img:') && db) {
+                        const chunkId = entry.replace('cloud_img:', '');
+                        try {
+                            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_images', chunkId));
+                            if (snap.exists() && snap.data().data) resolvedImgs.push(snap.data().data);
+                        } catch (e) {}
+                    } else {
+                        resolvedImgs.push(entry);
+                    }
+                }
+                hydrated.push({ ...item, images: resolvedImgs });
+            }
+            return hydrated;
+        }
+
+        async function saveSharedState() {
+            saveLocalState();
+            if (!sharedDocRef) return;
+            try {
+                const cloudExpenses = await uploadImagesToCloudChunks(state.expenses);
+                const cloudRepayments = await uploadImagesToCloudChunks(state.repayments);
+                await setDoc(sharedDocRef, {
+                    tripTitle: state.tripTitle,
+                    baseCurrency: state.baseCurrency,
+                    accounts: state.accounts,
+                    categories: state.categories,
+                    bankAccount: state.bankAccount,
+                    exchangeRate: state.exchangeRate,
+                    currencyRates: state.currencyRates,
+                    cardFeePercent: state.cardFeePercent,
+                    expenses: cloudExpenses,
+                    repayments: cloudRepayments,
+                    systemNotifications: state.systemNotifications || [],
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        async function initFirebaseSync() {
+            loadLocalState();
+            renderCategorySelectOptions();
+            render();
+            if (state.baseCurrency !== 'KRW') fetchLiveExchangeRate(false, state.baseCurrency);
+            if (!activeFirebaseConfig) return;
+
+            try {
+                const app = initializeApp(activeFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                await setPersistence(auth, browserLocalPersistence);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) {
+                        await signInAnonymously(auth);
+                        return;
+                    }
+                    currentUserUid = user.uid;
+                    if (!user.isAnonymous && user.email) {
+                        googleUserProfile = { uid: user.uid, email: user.email, displayName: user.displayName || '' };
+                        assignGoogleUserRole(user);
+                    } else {
+                        googleUserProfile = null;
+                    }
+
+                    sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_ledger', 'main');
+                    onSnapshot(sharedDocRef, async (snap) => {
+                        isCloudConnected = true;
+                        if (snap.exists()) {
+                            hasRemoteData = true;
+                            const data = snap.data();
+                            if (data.tripTitle) state.tripTitle = data.tripTitle;
+                            if (data.baseCurrency) state.baseCurrency = data.baseCurrency;
+                            if (data.accounts) state.accounts = data.accounts;
+                            if (googleUserProfile && auth?.currentUser) assignGoogleUserRole(auth.currentUser);
+                            if (Array.isArray(data.categories) && data.categories.length > 0) {
+                                state.categories = data.categories;
+                                renderCategorySelectOptions();
+                            }
+                            if (data.bankAccount) state.bankAccount = data.bankAccount;
+                            if (typeof data.exchangeRate === 'number') state.exchangeRate = data.exchangeRate;
+                            if (data.currencyRates) state.currencyRates = { ...state.currencyRates, ...data.currencyRates };
+                            if (typeof data.cardFeePercent === 'number') state.cardFeePercent = data.cardFeePercent;
+                            if (Array.isArray(data.systemNotifications)) state.systemNotifications = data.systemNotifications;
+
+                            state.expenses = await hydrateItemsWithImageChunks(data.expenses || []);
+                            state.repayments = await hydrateItemsWithImageChunks(data.repayments || []);
+                            processIncomingNotifications();
+                            saveLocalState();
+                            render();
+                        } else if (!hasRemoteData) {
+                            await saveSharedState();
+                            render();
+                        }
+                    });
+                });
+            } catch (e) {}
+        }
+
+        function calculateSummary() {
+            const totalReceivable = state.expenses.reduce((sum, item) => sum + Number(item.krwAmount || 0), 0);
+            const totalRepaid = state.repayments.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            return {
+                totalReceivable,
+                totalRepaid,
+                remainingBalance: totalReceivable - totalRepaid,
+                expenseCount: state.expenses.length,
+                repaymentCount: state.repayments.length
+            };
+        }
+
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'font-semibold');
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.remove('text-slate-400', 'font-medium');
+                    btn.classList.add('text-blue-600', 'font-semibold');
+                } else {
+                    btn.classList.add('text-slate-400', 'font-medium');
+                }
+            });
+            document.getElementById('fab-container').classList.toggle('hidden', tabName !== 'home');
+            document.getElementById('repay-fab-container').classList.toggle('hidden', tabName !== 'settlement');
+            render();
+        }
+
+        function renderHeaderStatus() {
+            const activeAcc = getActiveAccount();
+            const friendName = getFriendName();
+            const curInfo = getCurrencyInfo(state.baseCurrency);
+
+            const subtitleEl = document.getElementById('header-trip-subtitle');
+            if (subtitleEl) {
+                subtitleEl.innerHTML = `${curInfo.flag} ${state.tripTitle || '상하이 정산'} (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">${friendName}</strong>)`;
+            }
+
+            const activeBtn = document.getElementById('active-account-btn');
+            if (activeBtn) {
+                activeBtn.className = googleUserProfile
+                    ? 'p-1.5 text-blue-600 hover:text-blue-700 flex items-center justify-center transition shrink-0'
+                    : 'p-1.5 text-slate-600 hover:text-blue-600 flex items-center justify-center transition shrink-0';
+            }
+
+            const cloudBadge = document.getElementById('cloud-status-badge');
+            if (cloudBadge) {
+                cloudBadge.className = isCloudConnected
+                    ? 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap shrink-0'
+                    : 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 whitespace-nowrap shrink-0';
+                cloudBadge.innerHTML = isCloudConnected
+                    ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>실시간 공유중`
+                    : `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>로컬 저장`;
+            }
+
+            const notifBtn = document.getElementById('header-notif-btn');
+            const notifIcon = document.getElementById('header-notif-icon');
+            const notifDot = document.getElementById('header-notif-dot');
+            if (notifBtn && notifIcon && notifDot) {
+                const unread = getUnreadNotifications();
+                if (unread.length > 0 && state.notificationsEnabled) {
+                    notifBtn.className = 'relative p-1.5 text-amber-500 hover:text-amber-600 flex items-center justify-center transition shrink-0';
+                    notifIcon.setAttribute('fill', 'currentColor');
+                    notifDot.classList.remove('hidden');
+                } else {
+                    notifBtn.className = 'relative p-1.5 text-slate-600 hover:text-slate-900 flex items-center justify-center transition shrink-0';
+                    notifIcon.setAttribute('fill', 'none');
+                    notifDot.classList.add('hidden');
+                }
+            }
+            document.querySelectorAll('.friend-name-label').forEach(el => { el.textContent = friendName; });
+        }
+
+        function renderThumbnailsStrip(images, title, subtitle) {
+            if (!images || images.length === 0) return '';
+            const itemId = 'gal_' + Math.random().toString(36).slice(2, 9);
+            window.__galleryRegistry = window.__galleryRegistry || {};
+            window.__galleryRegistry[itemId] = { images, title, subtitle };
+
+            return `
+                <div class="mt-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        ${images.map((src, idx) => `
+                            <button type="button" onclick="openGalleryViewer('${itemId}', ${idx})" class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shrink-0 group">
+                                <img src="${src}" alt="증빙 ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                                ${images.length > 1 ? `<span class="absolute bottom-0.5 right-0.5 bg-slate-900/75 text-white text-[9px] font-bold px-1 rounded">${idx + 1}</span>` : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            renderHeaderStatus();
+            const main = document.getElementById('main-content');
+            const summary = calculateSummary();
+            const friendName = getFriendName();
+            const isForeignMode = state.baseCurrency !== 'KRW';
+            const effectiveRate = getEffectiveRate();
+
+            if (state.currentTab === 'home') {
+                const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+                const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
+                const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
+                const latestUnread = unreadNotifs[0] || null;
+
+                main.innerHTML = `
+                    ${latestUnread ? `
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/90 border border-indigo-200 flex items-start justify-between gap-2.5 shadow-2xs">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-extrabold text-indigo-950">${latestUnread.title}</p>
+                                    <p class="text-xs text-indigo-800 mt-0.5 leading-relaxed">${latestUnread.body}</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="dismissSingleNotification('${latestUnread.id}')" class="w-6 h-6 rounded-full bg-white/80 hover:bg-white text-indigo-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <div class="rounded-3xl p-5 text-white shadow-xl ${isSettled ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 shadow-emerald-900/15' : 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 shadow-blue-900/15'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-xs">
+                                ${isSettled ? '🎉 정산 완료' : '💰 미정산 받을 돈'}
+                            </span>
+                            ${isForeignMode ? `
+                                <button type="button" onclick="openTripSettingsModal()" class="text-[11px] text-white/90 hover:text-white font-medium truncate">
+                                    1 ${state.baseCurrency} = ${effectiveRate}원
+                                </button>
+                            ` : `
+                                <button type="button" onclick="openTripSettingsModal()" class="text-[11px] text-white/85 hover:text-white font-semibold bg-white/10 px-2.5 py-0.5 rounded-full">
+                                    🇰🇷 원화 정산 모드
+                                </button>
+                            `}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs text-blue-100 font-medium">
+                                    ${isSettled ? `${friendName}님에게 받을 돈을 모두 정산받았습니다` : `${friendName}님에게 앞으로 받을 잔액`}
+                                </p>
+                                <button onclick="openAccountModal()" title="계정 및 이름 설정" class="w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white/90 transition">
+                                    <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                                </button>
+                            </div>
+                            <h2 class="text-3xl font-extrabold tracking-tight mt-1">
+                                ${summary.remainingBalance > 0 ? formatKRW(summary.remainingBalance) : '0원'}
+                            </h2>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <p class="text-blue-200 text-[11px]">총 청구 금액 (받을 돈 합계)</p>
+                                <p class="font-bold text-sm mt-0.5">${formatKRW(summary.totalReceivable)}</p>
+                            </div>
+                            <div>
+                                <p class="text-blue-200 text-[11px]">상환 받은 금액</p>
+                                <p class="font-bold text-sm mt-0.5 text-emerald-300">${formatKRW(summary.totalRepaid)}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-bold text-slate-700">정산 진행률</span>
+                            <span class="font-extrabold text-blue-600">
+                                ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}% 완료
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                            <span>청구 건수 ${summary.expenseCount}건</span>
+                            <span>상환 횟수 ${summary.repaymentCount}회</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5 px-1">
+                            <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
+                            <button onclick="switchTab('expenses')" class="text-xs font-semibold text-blue-600 flex items-center gap-0.5">
+                                전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${recentExpenses.length === 0 ? `
+                                <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
+                                    <p class="text-sm font-bold text-slate-500">아직 등록된 받을 돈이 없습니다.</p>
+                                </div>
+                            ` : recentExpenses.map(item => {
+                                const meta = getCategoryMeta(item.category);
+                                const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
+                                const isHalf = item.splitMode === 'half';
+                                const isForeign = item.currency && item.currency !== 'KRW';
+                                return `
+                                    <div onclick="openExpenseDetailModal('${item.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs active:scale-[0.99] transition cursor-pointer">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-lg shrink-0">
+                                                    ${meta.icon}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                                            작성: ${authorLabel}
+                                                        </span>
+                                                        ${isHalf ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
+                                                        <span class="text-[10px] text-slate-400">${item.date}</span>
+                                                    </div>
+                                                    <p class="font-bold text-sm text-slate-800 truncate mt-1">${item.title}</p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right shrink-0 ml-2">
+                                                <p class="font-extrabold text-sm text-blue-600">${formatKRW(item.krwAmount)}</p>
+                                                <p class="text-[11px] text-slate-400">
+                                                    ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : ''}
+                                                    ${isHalf && item.originalTotalAmount ? ` (총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)})` : ''}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (state.currentTab === 'expenses') {
+                const filtered = state.expenses
+                    .filter(item => item.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || (item.memo && item.memo.toLowerCase().includes(state.searchQuery.toLowerCase())))
+                    .sort((a, b) => b.date.localeCompare(a.date));
+
+                main.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-extrabold text-slate-900">전체 내역 (${filtered.length})</h2>
+                        <button onclick="openExpenseModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
+                        </button>
+                    </div>
+
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" value="${state.searchQuery}" oninput="updateSearch(this.value)" placeholder="항목명 또는 메모 검색..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:border-blue-600">
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${filtered.map(item => {
+                            const meta = getCategoryMeta(item.category);
+                            const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
+                            const imgs = normalizeImagesArray(item);
+                            const isHalf = item.splitMode === 'half';
+                            const isForeign = item.currency && item.currency !== 'KRW';
+                            return `
+                                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="flex items-start gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-lg shrink-0 mt-0.5">
+                                                ${meta.icon}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">
+                                                        작성자: ${authorLabel}
+                                                    </span>
+                                                    ${isHalf ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
+                                                    <span class="text-[11px] font-semibold text-slate-400">${item.date} · ${item.category}</span>
+                                                </div>
+                                                <h4 class="font-extrabold text-sm text-slate-900 mt-1">${item.title}</h4>
+                                                ${item.memo ? `<p class="text-xs text-slate-500 mt-0.5">${item.memo}</p>` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <p class="font-extrabold text-base text-blue-600">${formatKRW(item.krwAmount)}</p>
+                                            <p class="text-[11px] text-slate-400">
+                                                ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : '원화 청구'}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    ${renderThumbnailsStrip(imgs, item.title, `${formatKRW(item.krwAmount)} · 작성자: ${authorLabel}`)}
+
+                                    <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                                        <button onclick="requestEditExpense('${item.id}')" class="text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> 수정
+                                        </button>
+                                        <button onclick="requestDeleteExpense('${item.id}')" class="text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                                            <i data-lucide="lock" class="w-3 h-3 text-rose-400"></i> 삭제
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (state.currentTab === 'settlement') {
+                const isComplete = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
+                const hasBank = Boolean(state.bankAccount && state.bankAccount.accountNumber);
+                const isOwnerRole = state.activeRole === 'me';
+
+                main.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-extrabold text-slate-900">정산 현황 및 상환 내역</h2>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-4 rounded-2xl shadow-md flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">정산 입금 계좌</span>
+                                ${isOwnerRole ? `
+                                    <button type="button" onclick="openBankModal()" class="text-[10px] font-bold text-blue-300 hover:text-blue-200 underline">
+                                        ${hasBank ? '수정' : '등록하기'}
+                                    </button>
+                                ` : ''}
+                            </div>
+                            ${hasBank ? `
+                                <p class="font-extrabold text-sm mt-1 truncate">
+                                    ${state.bankAccount.bankName} ${state.bankAccount.accountNumber}
+                                </p>
+                            ` : `
+                                <p class="text-xs font-semibold text-slate-300 mt-1">입금받을 계좌번호를 등록해 두세요</p>
+                            `}
+                        </div>
+                        ${hasBank ? `
+                            <button type="button" onclick="copyBankAccount()" class="shrink-0 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>계좌 복사</span>
+                            </button>
+                        ` : (isOwnerRole ? `
+                            <button type="button" onclick="openBankModal()" class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>계좌 등록</span>
+                            </button>
+                        ` : '')}
+                    </div>
+
+                    ${isOwnerRole && summary.remainingBalance > 0 ? `
+                        <div class="bg-indigo-50/80 border border-indigo-200/80 p-3.5 rounded-2xl flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-indigo-950 flex items-center gap-1">
+                                    <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                                    <span>시스템 정산 안내 알림 보내기</span>
+                                </p>
+                                <p class="text-[10px] text-indigo-700/85 mt-0.5 truncate">발신자·금액 표시 없이 자동 정산 안내로 전송됩니다</p>
+                            </div>
+                            <button type="button" onclick="sendSystemRemindNotification()" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs transition">
+                                안내 발송
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">남은 미정산 잔액</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}">
+                                ${isComplete ? '정산 완료됨' : '미정산 잔액 있음'}
+                            </span>
+                        </div>
+
+                        <div>
+                            <p class="text-3xl font-extrabold ${isComplete ? 'text-emerald-600' : 'text-blue-600'}">
+                                ${summary.remainingBalance > 0 ? formatKRW(summary.remainingBalance) : '0원'}
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                ${isComplete ? `${friendName}님이 모든 금액을 상환했습니다.` : `${friendName}님이 앞으로 갚아야 할 남은 금액입니다.`}
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">총 청구 금액 (받을 돈 누적)</span>
+                                <span class="font-bold text-slate-800">${formatKRW(summary.totalReceivable)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">상환 받은 금액 누적</span>
+                                <span class="font-bold text-emerald-600">- ${formatKRW(summary.totalRepaid)}</span>
+                            </div>
+                        </div>
+
+                        ${summary.remainingBalance > 0 ? `
+                            <button onclick="openRepayModal(true)" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition">
+                                남은 잔액 (${formatKRW(summary.remainingBalance)}) 전액 상환 처리
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div>
+                        <h3 class="font-extrabold text-sm text-slate-800 mb-2.5 px-1">상환 입금 내역 (${state.repayments.length}건)</h3>
+                        <div class="space-y-2.5">
+                            ${[...state.repayments].sort((a, b) => b.date.localeCompare(a.date)).map(rep => {
+                                const authorLabel = rep.authorName || (state.accounts[rep.authorRole]?.name) || '나';
+                                const imgs = normalizeImagesArray(rep);
+                                return `
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-2.5">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="flex items-start gap-3">
+                                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                                    <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+                                                            작성자: ${authorLabel}
+                                                        </span>
+                                                        <span class="text-[11px] font-semibold text-slate-400">${rep.date}</span>
+                                                    </div>
+                                                    <p class="font-extrabold text-sm text-slate-800 mt-1">${friendName} 상환 (${rep.method})</p>
+                                                    ${rep.memo ? `<p class="text-xs text-slate-500 mt-0.5">${rep.memo}</p>` : ''}
+                                                </div>
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <p class="font-extrabold text-sm text-emerald-600">+ ${formatKRW(rep.amount)}</p>
+                                            </div>
+                                        </div>
+
+                                        ${renderThumbnailsStrip(imgs, `${friendName} 상환 증빙 (${rep.method})`, `${formatKRW(rep.amount)} · 작성자: ${authorLabel}`)}
+
+                                        <div class="pt-2 border-t border-slate-100 flex justify-end">
+                                            <button onclick="requestDeleteRepayment('${rep.id}')" class="text-[11px] font-bold text-rose-500 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                                                <i data-lucide="lock" class="w-3 h-3"></i> 삭제
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (state.currentTab === 'exchange') {
+                const calcCurrency = state.baseCurrency === 'KRW' ? 'CNY' : state.baseCurrency;
+                const calcMeta = getCurrencyInfo(calcCurrency);
+                const baseRateVal = getBaseRateForCurrency(calcCurrency);
+                const effRateVal = getEffectiveRateForCurrency(calcCurrency);
+                const feeVal = Number(state.cardFeePercent) || 0;
+
+                main.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-extrabold text-slate-900">외화 ↔ KRW 환율 계산기</h2>
+                        <select onchange="switchCalcCurrency(this.value)" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-600">
+                            ${Object.values(CURRENCY_META).filter(m => m.code !== 'KRW').map(m => `
+                                <option value="${m.code}" ${m.code === calcCurrency ? 'selected' : ''}>${m.flag} ${m.code} (${m.unitLabel})</option>
+                            `).join('')}
+                        </select>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-slate-700 block">기준 시장 환율 (1 ${calcCurrency} 당)</span>
+                                <span id="live-rate-status" class="text-[11px] text-slate-400">
+                                    ${state.liveRateUpdatedAt ? `실시간 환율 반영됨 (${state.liveRateUpdatedAt} 기준)` : '외화 등록 시 자동 적용됩니다'}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="number" id="global-rate-input" step="0.01" value="${baseRateVal}" onchange="updateGlobalRate(this.value, '${calcCurrency}')" class="w-24 p-2 rounded-xl border border-slate-200 text-right font-extrabold text-blue-600 text-sm focus:outline-none focus:border-blue-600">
+                                <span class="text-xs font-bold text-slate-600">원</span>
+                            </div>
+                        </div>
+
+                        <button type="button" id="fetch-live-rate-btn" onclick="fetchLiveExchangeRate(true, '${calcCurrency}')" class="w-full py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>실시간 시장 환율 자동 불러오기 (${calcCurrency} → KRW)</span>
+                        </button>
+
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700">해외결제 카드 수수료율 (%)</span>
+                                <span class="text-[11px] font-extrabold text-indigo-600">최종 적용 환율: ${effRateVal}원</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                ${[
+                                    { label: '0% (트래블)', val: 0 },
+                                    { label: '+1.0%', val: 1.0 },
+                                    { label: '+1.5%', val: 1.5 },
+                                    { label: '+2.0%', val: 2.0 }
+                                ].map(opt => `
+                                    <button type="button" onclick="updateCardFeePercent(${opt.val})" class="py-2 px-1 rounded-xl text-[11px] font-extrabold border transition ${feeVal === opt.val ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                                        ${opt.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1.5">${calcMeta.flag} ${calcMeta.name} (${calcCurrency})</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 text-sm">${calcMeta.symbol}</span>
+                                <input type="number" id="calc-foreign" oninput="convertFromForeign('${calcCurrency}')" placeholder="100" class="w-full pl-11 pr-14 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-right text-xl font-extrabold text-slate-900 focus:outline-none focus:border-blue-600">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">${calcCurrency}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center">
+                            <div class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="arrow-up-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1.5">🇰🇷 한국 원화 (KRW · 수수료 포함)</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-400">₩</span>
+                                <input type="number" id="calc-krw" oninput="convertFromKRW('${calcCurrency}')" placeholder="${Math.round(100 * effRateVal)}" class="w-full pl-9 pr-14 py-3.5 rounded-2xl bg-blue-50/50 border border-blue-200 text-right text-xl font-extrabold text-blue-700 focus:outline-none focus:border-blue-600">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-400">KRW</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 계정 관리 (Google 로그인 전용) 핸들러
+        // ==========================================
+        function openAccountModal() {
+            renderGoogleAuthSection();
+            renderFirebaseConfigSection();
+            document.getElementById('account-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function ensureActiveAccountConfigured() {
+            if (!googleUserProfile) {
+                showToast('먼저 Google 계정으로 로그인해주세요.');
+                openAccountModal();
+                return false;
+            }
+            return true;
+        }
+
+        function setSplitMode(mode) {
+            document.getElementById('exp-split-mode').value = mode;
+            const btnFull = document.getElementById('split-btn-full');
+            const btnHalf = document.getElementById('split-btn-half');
+            const summaryEl = document.getElementById('dutch-pay-summary');
+
+            if (mode === 'half') {
+                btnHalf.className = 'py-2 px-2.5 rounded-lg text-xs font-extrabold bg-white text-indigo-600 shadow-2xs transition';
+                btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+                summaryEl.classList.remove('hidden');
+            } else {
+                btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-2xs transition';
+                btnHalf.className = 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+                summaryEl.classList.add('hidden');
+            }
+            updateExpensePreview();
+        }
+
+        function handleExpenseCurrencyChange() { updateExpensePreview(); }
+
+        function openExpenseModal() {
+            if (!ensureActiveAccountConfigured()) return;
+            const activeAcc = getActiveAccount();
+            const defaultCur = state.baseCurrency || 'KRW';
+            const defaultCat = (state.categories && state.categories[0]?.name) || '식비';
+            renderCategorySelectOptions(defaultCat);
+
+            document.getElementById('expense-modal-title').textContent = '받을 돈 등록';
+            document.getElementById('expense-modal-author').textContent = activeAcc.name;
+            document.getElementById('exp-id').value = '';
+            document.getElementById('exp-currency').value = defaultCur;
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-title').value = '';
+            document.getElementById('exp-category').value = defaultCat;
+            const today = getTodayString();
+            document.getElementById('exp-date').value = today;
+            document.getElementById('exp-date-display').textContent = formatKoreanDateDisplay(today);
+            document.getElementById('exp-memo').value = '';
+            document.getElementById('btn-delete-expense').classList.add('hidden');
+            setSplitMode('full');
+            tempExpImages = [];
+            renderMultiImagePreviews('exp');
+            updateExpensePreview();
+            document.getElementById('expense-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function requestEditExpense(id) {
+            if (!ensureActiveAccountConfigured()) return;
+            executeEditExpense(id);
+        }
+
+        function executeEditExpense(id) {
+            const item = state.expenses.find(e => e.id === id);
+            if (!item) return;
+            const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
+            renderCategorySelectOptions(item.category);
+            document.getElementById('expense-modal-title').textContent = '받을 돈 내역 수정';
+            document.getElementById('expense-modal-author').textContent = authorLabel;
+            document.getElementById('exp-id').value = item.id;
+            document.getElementById('exp-currency').value = item.currency || 'KRW';
+            const mode = item.splitMode || 'full';
+            setSplitMode(mode);
+            document.getElementById('exp-amount').value = mode === 'half' && item.originalTotalAmount ? item.originalTotalAmount : item.originalAmount;
+            document.getElementById('exp-title').value = item.title;
+            document.getElementById('exp-category').value = item.category;
+            document.getElementById('exp-date').value = item.date;
+            document.getElementById('exp-date-display').textContent = formatKoreanDateDisplay(item.date);
+            document.getElementById('exp-memo').value = item.memo || '';
+            document.getElementById('btn-delete-expense').classList.remove('hidden');
+            tempExpImages = [...normalizeImagesArray(item)];
+            renderMultiImagePreviews('exp');
+            updateExpensePreview();
+            document.getElementById('expense-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateExpensePreview() {
+            const currency = document.getElementById('exp-currency').value;
+            const rawAmount = parseFloat(document.getElementById('exp-amount').value) || 0;
+            const splitMode = document.getElementById('exp-split-mode').value;
+            const factor = splitMode === 'half' ? 0.5 : 1;
+            const effectiveRate = getEffectiveRateForCurrency(currency);
+
+            const rateBadge = document.getElementById('modal-rate-badge');
+            if (currency === 'KRW') rateBadge.classList.add('hidden');
+            else {
+                rateBadge.classList.remove('hidden');
+                rateBadge.innerHTML = `환율: 1 ${currency} = <strong id="modal-rate-display">${effectiveRate}</strong>원`;
+            }
+
+            const totalKrw = currency === 'KRW' ? Math.round(rawAmount) : Math.round(rawAmount * effectiveRate);
+            const finalKrw = Math.round(totalKrw * factor);
+            if (splitMode === 'half') document.getElementById('exp-total-preview').textContent = `총 ${formatKRW(totalKrw)}`;
+            document.getElementById('exp-krw-preview').textContent = `≈ ${formatKRW(finalKrw)}`;
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const id = document.getElementById('exp-id').value;
+            const currency = document.getElementById('exp-currency').value;
+            const splitMode = document.getElementById('exp-split-mode').value;
+            const inputAmount = parseFloat(document.getElementById('exp-amount').value);
+            const title = document.getElementById('exp-title').value.trim();
+            const category = document.getElementById('exp-category').value;
+            const date = document.getElementById('exp-date').value || getTodayString();
+            const memo = document.getElementById('exp-memo').value.trim();
+            const effectiveRate = getEffectiveRateForCurrency(currency);
+
+            if (!inputAmount || inputAmount <= 0 || !title) return showToast('금액과 항목 내용을 정확히 입력해주세요.');
+
+            const factor = splitMode === 'half' ? 0.5 : 1;
+            const originalAmount = Number((inputAmount * factor).toFixed(2));
+            const krwTotalAmount = currency === 'KRW' ? Math.round(inputAmount) : Math.round(inputAmount * effectiveRate);
+            const krwAmount = Math.round(krwTotalAmount * factor);
+            const activeAcc = getActiveAccount();
+
+            if (id) {
+                const idx = state.expenses.findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    state.expenses[idx] = { ...state.expenses[idx], currency, splitMode, originalAmount, originalTotalAmount: inputAmount, krwAmount, krwTotalAmount, rateApplied: effectiveRate, title, category, date, memo, images: [...tempExpImages] };
+                }
+                showToast('받을 돈 내역이 수정되었습니다.');
+            } else {
+                state.expenses.unshift({
+                    id: 'exp-' + Date.now(),
+                    currency, splitMode, originalAmount, originalTotalAmount: inputAmount, krwAmount, krwTotalAmount, rateApplied: effectiveRate,
+                    title, category, date, memo,
+                    authorRole: state.activeRole,
+                    authorName: activeAcc.name,
+                    images: [...tempExpImages]
+                });
+                publishSystemNotification('new-expense', 'TRIP MONEY 새 정산 항목 등록', `새 정산 항목이 등록되었습니다. (${title} · ${formatKRW(krwAmount)})`, 'all');
+                showToast('받을 돈이 등록되었습니다.');
+            }
+            saveSharedState();
+            closeModal('expense-modal');
+            render();
+        }
+
+        function requestDeleteExpense(id) {
+            if (!ensureActiveAccountConfigured()) return;
+            state.expenses = state.expenses.filter(item => item.id !== id);
+            closeModal('expense-modal');
+            saveSharedState();
+            showToast('내역이 삭제되었습니다.');
+            render();
+        }
+
+        function triggerDeleteExpenseFromModal() {
+            const id = document.getElementById('exp-id').value;
+            if (id) requestDeleteExpense(id);
+        }
+
+        function openRepayModal(prefillFull = false) {
+            if (!ensureActiveAccountConfigured()) return;
+            const summary = calculateSummary();
+            const activeAcc = getActiveAccount();
+            document.getElementById('repay-modal-author').textContent = activeAcc.name;
+            document.getElementById('repay-amount').value = prefillFull && summary.remainingBalance > 0 ? summary.remainingBalance : '';
+            document.getElementById('repay-method').value = '카카오페이 송금';
+            const today = getTodayString();
+            document.getElementById('repay-date').value = today;
+            document.getElementById('repay-date-display').textContent = formatKoreanDateDisplay(today);
+            document.getElementById('repay-memo').value = '';
+            tempRepayImages = [];
+            renderMultiImagePreviews('repay');
+            document.getElementById('repay-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function fillRemainingBalance() {
+            const summary = calculateSummary();
+            if (summary.remainingBalance > 0) document.getElementById('repay-amount').value = summary.remainingBalance;
+        }
+
+        function saveRepayment(e) {
+            e.preventDefault();
+            const amount = parseInt(document.getElementById('repay-amount').value, 10);
+            const method = document.getElementById('repay-method').value;
+            const date = document.getElementById('repay-date').value || getTodayString();
+            const memo = document.getElementById('repay-memo').value.trim();
+            if (!amount || amount <= 0) return showToast('금액을 입력해주세요.');
+
+            const activeAcc = getActiveAccount();
+            state.repayments.unshift({
+                id: 'rep-' + Date.now(),
+                amount, method, date, memo,
+                authorRole: state.activeRole,
+                authorName: activeAcc.name,
+                images: [...tempRepayImages]
+            });
+            publishSystemNotification('new-repayment', 'TRIP MONEY 상환 입금 확인', `${getFriendName()}님의 상환 입금 내역이 등록되었습니다. (${formatKRW(amount)})`, 'all');
+            saveSharedState();
+            closeModal('repay-modal');
+            showToast('상환 입금 기록이 저장되었습니다.');
+            render();
+        }
+
+        function requestDeleteRepayment(id) {
+            if (!ensureActiveAccountConfigured()) return;
+            state.repayments = state.repayments.filter(item => item.id !== id);
+            saveSharedState();
+            showToast('상환 기록이 삭제되었습니다.');
+            render();
+        }
+
+        function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 900;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.onerror = () => resolve(evt.target.result);
+                    img.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleMultiImageUpload(event, type) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            for (const file of files) {
+                const compressed = await compressImageFile(file);
+                if (type === 'exp') tempExpImages.push(compressed);
+                else tempRepayImages.push(compressed);
+            }
+            event.target.value = '';
+            renderMultiImagePreviews(type);
+            showToast(`사진 ${files.length}장이 추가되었습니다.`);
+        }
+
+        function removeMultiImage(type, index) {
+            if (type === 'exp') tempExpImages.splice(index, 1);
+            else tempRepayImages.splice(index, 1);
+            renderMultiImagePreviews(type);
+        }
+
+        function renderMultiImagePreviews(type) {
+            const list = type === 'exp' ? tempExpImages : tempRepayImages;
+            const grid = document.getElementById(`${type}-image-preview-grid`);
+            const badge = document.getElementById(`${type}-img-count-badge`);
+            if (list.length === 0) { grid.classList.add('hidden'); grid.innerHTML = ''; badge.classList.add('hidden'); return; }
+            badge.textContent = `${list.length}장 첨부됨`;
+            badge.classList.remove('hidden');
+            grid.classList.remove('hidden');
+            grid.innerHTML = list.map((src, idx) => `
+                <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeMultiImage('${type}', ${idx})" class="absolute top-1 right-1 bg-slate-900/75 text-white w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function openGalleryViewer(registryId, startIndex = 0) {
+            const entry = window.__galleryRegistry && window.__galleryRegistry[registryId];
+            if (!entry || !entry.images || entry.images.length === 0) return;
+            galleryState = { images: entry.images, index: startIndex, title: entry.title || '증빙 이미지', subtitle: entry.subtitle || '' };
+            updateGalleryViewerUI();
+            document.getElementById('image-viewer-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function navigateGallery(delta) {
+            const total = galleryState.images.length;
+            if (total <= 1) return;
+            galleryState.index = (galleryState.index + delta + total) % total;
+            updateGalleryViewerUI();
+        }
+
+        function selectGalleryImage(idx) { galleryState.index = idx; updateGalleryViewerUI(); }
+
+        function updateGalleryViewerUI() {
+            const { images, index, title, subtitle } = galleryState;
+            document.getElementById('viewer-title').textContent = title;
+            document.getElementById('viewer-subtitle').textContent = subtitle;
+            document.getElementById('viewer-img').src = images[index];
+            document.getElementById('viewer-counter').textContent = `${index + 1} / ${images.length}`;
+            document.getElementById('viewer-prev-btn').classList.toggle('hidden', images.length <= 1);
+            document.getElementById('viewer-next-btn').classList.toggle('hidden', images.length <= 1);
+        }
+
+        function updateSearch(val) { state.searchQuery = val; render(); }
+        function switchCalcCurrency(code) { state.baseCurrency = code; state.exchangeRate = getBaseRateForCurrency(code); saveSharedState(); render(); fetchLiveExchangeRate(false, code); }
+        function updateGlobalRate(val, code = 'CNY') {
+            const num = parseFloat(val);
+            if (num > 0) {
+                state.currencyRates[code] = num;
+                if (state.baseCurrency === code) state.exchangeRate = num;
+                saveSharedState();
+                render();
+            }
+        }
+        function updateCardFeePercent(val) { state.cardFeePercent = Math.max(0, parseFloat(val) || 0); saveSharedState(); render(); }
+        function convertFromForeign(code) {
+            const v = parseFloat(document.getElementById('calc-foreign').value);
+            document.getElementById('calc-krw').value = !isNaN(v) ? Math.round(v * getEffectiveRateForCurrency(code)) : '';
+        }
+        function convertFromKRW(code) {
+            const v = parseFloat(document.getElementById('calc-krw').value);
+            document.getElementById('calc-foreign').value = !isNaN(v) ? (v / getEffectiveRateForCurrency(code)).toFixed(2) : '';
+        }
+
+        Object.assign(window, {
+            state, switchTab, openExpenseDetailModal, saveFirebaseConfigFromUI, copyShareLinkWithConfig,
+            openTripSettingsModal, selectCurrencyPreset, saveTripSettings, openNotificationModal,
+            toggleNotificationSetting, requestBrowserNotificationPermission, sendSystemRemindNotification,
+            markAllNotificationsRead, dismissSingleNotification, openAccountModal, updateSimpleDisplayNames,
+            openCategoryManagerModal,
+            selectCategoryEmoji, resetCategoryForm, startEditCategory, saveCategoryItem, deleteCategoryItem,
+            resetDefaultCategories, setSplitMode, handleExpenseCurrencyChange, openExpenseModal,
+            requestEditExpense, updateExpensePreview, saveExpense, requestDeleteExpense, triggerDeleteExpenseFromModal,
+            openRepayModal, fillRemainingBalance, saveRepayment, requestDeleteRepayment, openBankModal,
+            saveBankAccount, copyBankAccount, exportLedgerCSV, exportBackupJSON, importBackupJSON,
+            requestResetLedger, handleReceiptOCR, closeModal, syncDateDisplay, updateSearch,
+            handleMultiImageUpload, removeMultiImage, openGalleryViewer, navigateGallery, selectGalleryImage,
+            fetchLiveExchangeRate, handleGoogleSignIn, handleGoogleSignOut, switchCalcCurrency,
+            updateGlobalRate, updateCardFeePercent, convertFromForeign, convertFromKRW
+        });
+
+        window.onload = () => { initFirebaseSync(); };
+    </script>
+</body>
+</html>
