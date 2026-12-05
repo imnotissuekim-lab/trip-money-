@@ -6,7 +6,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TRIP MONEY">
-    <!-- iOS Safari는 SVG 대신 PNG apple-touch-icon만 인식하므로 아래 스크립트에서 180x180 PNG를 즉시 생성해 주입합니다 -->
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="favicon-link" rel="icon" type="image/png" href="">
     <script>
@@ -18,14 +17,12 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // 검정색 그라데이션 배경 (상단 로고와 통일)
                 const grad = ctx.createLinearGradient(0, 0, 180, 180);
                 grad.addColorStop(0, '#0f172a');
                 grad.addColorStop(1, '#1e293b');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 180, 180);
 
-                // 지갑 외곽선
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 10;
                 ctx.lineJoin = 'round';
@@ -45,13 +42,11 @@
                 ctx.closePath();
                 ctx.stroke();
 
-                // 지갑 상단 가로선
                 ctx.beginPath();
                 ctx.moveTo(38, 74);
                 ctx.lineTo(142, 74);
                 ctx.stroke();
 
-                // 지갑 잠금 버튼 점
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.arc(120, 99, 7, 0, Math.PI * 2);
@@ -68,13 +63,10 @@
     <title>TRIP MONEY - 스마트 정산 관리</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- 무료 브라우저 OCR 라이브러리 (영수증·결제·이체 캡처 금액/날짜 자동 인식) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
             background-color: #f1f5f9;
@@ -111,7 +103,7 @@
         <!-- 상단 헤더 -->
         <header class="bg-white/95 backdrop-blur-md px-3.5 pt-3.5 pb-3 border-b border-slate-100 sticky top-0 z-20 flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-2 min-w-0">
-                <div id="header-logo-box" class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0 transition-colors">
+                <div class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
@@ -122,34 +114,31 @@
                         </span>
                     </div>
                     <button onclick="openTripSettingsModal()" class="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1 hover:text-blue-600 transition text-left whitespace-nowrap">
-                        <span id="header-trip-subtitle">🇰🇷 일상 정산 (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">현선</strong>)</span>
+                        <span id="header-trip-subtitle">🇨🇳 상하이 정산 (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">현선</strong>)</span>
                         <i data-lucide="sliders-horizontal" class="w-3 h-3 text-slate-400 shrink-0"></i>
                     </button>
                 </div>
             </div>
             
             <!-- 우측 알림 벨 & 접속 계정 버튼 -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button id="header-notif-btn" onclick="openNotificationModal()" title="정산 알림 설정 및 내역" class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0">
-                    <svg id="header-notif-icon" class="w-4 h-4 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="header-notif-btn" onclick="openNotificationModal()" title="정산 알림 설정 및 내역" class="relative p-1.5 text-slate-600 hover:text-slate-900 flex items-center justify-center transition shrink-0">
+                    <svg id="header-notif-icon" class="w-5 h-5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
                         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                     </svg>
                     <span id="header-notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
                 </button>
-                <button id="active-account-btn" onclick="openAccountModal()" class="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-blue-200/70 whitespace-nowrap">
-                    <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
-                    <span id="active-account-badge">나 접속중</span>
+                <button id="active-account-btn" onclick="openAccountModal()" title="계정 로그인 및 데이터 관리" class="p-1.5 text-slate-600 hover:text-blue-600 flex items-center justify-center transition shrink-0">
+                    <i data-lucide="user-check" class="w-5 h-5 shrink-0"></i>
                 </button>
             </div>
         </header>
 
         <!-- 메인 콘텐츠 영역 -->
-        <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-5 no-scrollbar">
-            <!-- 동적 렌더링 영역 -->
-        </main>
+        <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-5 no-scrollbar"></main>
 
-        <!-- 빠른 등록 플로팅 버튼 (홈 탭: 나='받을 돈 등록', 친구='내역 추가') -->
+        <!-- 빠른 등록 플로팅 버튼 (홈 탭) -->
         <div id="fab-container" class="fixed bottom-28 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20 flex justify-end">
             <button id="fab-expense-btn" onclick="openExpenseModal()" class="pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -157,7 +146,7 @@
             </button>
         </div>
 
-        <!-- 상환 기록 플로팅 버튼 (정산·상환 탭: + 상환 기록) -->
+        <!-- 상환 기록 플로팅 버튼 (정산·상환 탭) -->
         <div id="repay-fab-container" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20 flex justify-end">
             <button onclick="openRepayModal()" class="pointer-events-auto flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-600/30 font-semibold text-xs transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -165,7 +154,7 @@
             </button>
         </div>
 
-        <!-- 하단 네비게이션 바 (아이폰 홈 인디케이터와 겹치지 않도록 하단 여백 확보) -->
+        <!-- 하단 네비게이션 바 -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-100 px-2 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(15,23,42,0.03)]">
             <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-blue-600 font-semibold transition">
                 <i data-lucide="home" class="w-5 h-5"></i>
@@ -202,7 +191,6 @@
                 </button>
             </div>
 
-            <!-- 금액 요약 카드 -->
             <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-slate-600">청구 금액</span>
@@ -214,7 +202,6 @@
                 </div>
             </div>
 
-            <!-- 메타 정보 -->
             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-2 text-xs">
                 <div class="flex items-center justify-between">
                     <span class="text-slate-500 font-medium">작성자</span>
@@ -230,13 +217,11 @@
                 </div>
             </div>
 
-            <!-- 첨부된 증빙 이미지 -->
             <div id="detail-exp-images-section" class="hidden space-y-2">
                 <span class="text-xs font-extrabold text-slate-700 block">첨부된 영수증 / 증빙 사진</span>
                 <div id="detail-exp-images-grid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- 수정 / 삭제 액션 버튼 -->
             <div class="pt-2 grid grid-cols-2 gap-2.5">
                 <button type="button" id="detail-btn-edit" class="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -250,7 +235,7 @@
         </div>
     </div>
 
-    <!-- ==================== 모달 A: 정산 모드 & 통화 설정 (한국 원화 일상 / 해외 여행 전환) ==================== -->
+    <!-- ==================== 모달 A: 정산 모드 & 통화 설정 ==================== -->
     <div id="trip-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -316,7 +301,6 @@
                 </div>
             </div>
 
-            <!-- '나(me)' 계정 전용: 시스템 정기 정산 안내 발송 버튼 (친구 계정에서는 완전히 숨김) -->
             <div id="owner-remind-trigger-box" class="hidden p-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 to-blue-50/80 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
@@ -383,108 +367,27 @@
                             <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
                             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
                         </svg>
-                        <span>Google 계정으로 로그인 / 역할 연결</span>
+                        <span>Google 계정으로 로그인</span>
                     </button>
                 </div>
 
-                <!-- 1) 계정 선택 카드 -->
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
-                    <label class="block text-xs font-extrabold text-slate-700 mb-2">사용자 계정 선택 (클릭하여 전환 또는 최초 등록)</label>
-                    <div class="grid grid-cols-2 gap-2.5" id="account-switch-grid"></div>
+                <!-- 1) 표시 이름 간단 설정 -->
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <span class="text-xs font-extrabold text-slate-800 block">정산 참여자 표시 이름</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">내 이름 (계정 1)</label>
+                            <input type="text" id="simple-me-name" onchange="updateSimpleDisplayNames()" maxlength="12" class="w-full p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-1">친구 이름 (계정 2)</label>
+                            <input type="text" id="simple-friend-name" onchange="updateSimpleDisplayNames()" maxlength="12" class="w-full p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 2A) 최초 계정 활성화 폼 -->
-                <form id="initial-setup-form" onsubmit="handleInitialAccountSetup(event)" class="hidden p-4 rounded-2xl border-2 border-blue-500 bg-blue-50/40 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-blue-700" id="setup-form-title">새 계정 활성화 (최초 암호 등록)</span>
-                        <button type="button" onclick="hideAccountSubForms()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">취소</button>
-                    </div>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">
-                        이 계정은 아직 비밀번호가 설정되지 않았습니다. 본인만 알 수 있는 암호를 등록하면 이후 타인이 임의로 접속하거나 수정할 수 없습니다.
-                    </p>
-                    <input type="hidden" id="setup-role">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">표시 이름 (닉네임)</label>
-                        <input type="text" id="setup-name-input" required maxlength="12" placeholder="예: 나 또는 현선" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">신규 비밀번호 설정 (4자리 이상)</label>
-                        <input type="password" id="setup-pin-input" required minlength="4" maxlength="12" placeholder="본인만 알 수 있는 암호 입력" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">비밀번호 확인</label>
-                        <input type="password" id="setup-pin-confirm" required minlength="4" maxlength="12" placeholder="암호 한 번 더 입력" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                    </div>
-                    <p id="setup-error" class="hidden text-xs font-bold text-rose-600"></p>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-sm transition">
-                        계정 활성화 및 로그인
-                    </button>
-                </form>
-
-                <!-- 2B) 기존 설정된 계정으로 로그인 전환 폼 -->
-                <form id="account-login-form" onsubmit="handleAccountLoginSwitch(event)" class="hidden p-4 rounded-2xl border-2 border-slate-800 bg-slate-50 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-900" id="login-form-title">계정 전환 본인 인증</span>
-                        <button type="button" onclick="hideAccountSubForms()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">취소</button>
-                    </div>
-                    <p class="text-[11px] text-slate-600" id="login-form-desc">해당 계정의 비밀번호를 입력해야 전환할 수 있습니다.</p>
-                    <input type="hidden" id="login-role">
-                    <div>
-                        <input type="password" id="login-pin-input" required maxlength="12" placeholder="계정 비밀번호 입력" class="w-full p-3 rounded-xl border border-slate-300 bg-white text-center text-base font-extrabold tracking-widest text-slate-900 focus:outline-none focus:border-blue-600">
-                    </div>
-                    <p id="login-error" class="hidden text-xs font-bold text-rose-600 text-center">비밀번호가 일치하지 않습니다.</p>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
-                        인증 후 계정 전환하기
-                    </button>
-                </form>
-
-                <!-- 3) 현재 로그인된 '내 계정' 정보 수정 (Google 로그인 상태면 기존 비밀번호 없이도 변경 가능) -->
-                <div id="my-account-edit-section" class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                            <span id="my-edit-header">내 계정 설정 변경</span>
-                        </span>
-                        <span id="my-edit-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">활성화됨</span>
-                    </div>
-
-                    <div id="my-edit-unconfigured-notice" class="hidden text-center py-2 space-y-2">
-                        <p class="text-xs text-slate-500">아직 이 계정의 비밀번호가 설정되지 않았습니다.</p>
-                        <button type="button" onclick="showInitialSetupForm(state.activeRole)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">
-                            지금 내 계정 암호 등록하기
-                        </button>
-                    </div>
-
-                    <form id="my-edit-form" onsubmit="saveMyAccountSettings(event)" class="space-y-2.5">
-                        <div id="google-bypass-notice" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span>Google 로그인 인증됨 — 기존 비밀번호 없이 바로 이름·새 비밀번호를 변경할 수 있습니다.</span>
-                        </div>
-
-                        <div id="edit-current-pin-group">
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">현재 비밀번호 확인 <span class="text-rose-500">*</span></label>
-                            <input type="password" id="edit-current-pin" maxlength="12" placeholder="현재 사용 중인 비밀번호 입력" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">변경할 표시 이름</label>
-                                <input type="text" id="edit-new-name" required maxlength="12" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">새 비밀번호 (선택)</label>
-                                <input type="password" id="edit-new-pin" minlength="4" maxlength="12" placeholder="새 암호 설정/변경" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                            </div>
-                        </div>
-                        <p id="edit-my-error" class="hidden text-xs font-bold text-rose-600"></p>
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs transition">
-                            본인 확인 후 내 정보 수정 저장
-                        </button>
-                    </form>
-                </div>
-
-                <!-- 4) 분류(카테고리) 관리 바로가기 (계정 1 '나' 전용) -->
-                <div id="owner-category-section" class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
+                <!-- 4) 분류(카테고리) 관리 바로가기 -->
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
                     <div>
                         <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="tags" class="w-4 h-4 text-indigo-600"></i>
@@ -497,8 +400,8 @@
                     </button>
                 </div>
 
-                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 (계정 1 '나' 전용) -->
-                <div id="owner-firebase-section" class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
+                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 -->
+                <div class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
@@ -520,8 +423,8 @@
                     </div>
                 </div>
 
-                <!-- 5) 데이터 백업(엑셀/JSON) 및 새 정산 초기화 (계정 1 '나' 전용) -->
-                <div id="owner-backup-section" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                <!-- 5) 데이터 백업(엑셀/JSON) 및 새 정산 초기화 -->
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="database" class="w-4 h-4 text-blue-600"></i>
@@ -558,38 +461,6 @@
         </div>
     </div>
 
-    <!-- ==================== 모달 2: 작성자 암호(PIN) 검증 모달 ==================== -->
-    <div id="pin-verify-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <h3 id="pin-modal-title" class="font-extrabold text-slate-900 text-base">작성자 암호 확인</h3>
-                </div>
-                <button onclick="closeModal('pin-verify-modal')" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            
-            <p id="pin-modal-desc" class="text-xs text-slate-600 leading-relaxed">
-                작성자 본인만 수정·삭제할 수 있습니다.
-            </p>
-
-            <form onsubmit="submitPinVerification(event)" class="space-y-3">
-                <div>
-                    <input type="password" id="pin-verify-input" required maxlength="12" placeholder="작성자 암호 입력" class="w-full p-3 rounded-xl border border-slate-300 text-center text-lg font-extrabold tracking-widest text-slate-900 focus:outline-none focus:border-blue-600">
-                    <p id="pin-verify-error" class="hidden text-[11px] font-bold text-rose-600 mt-1.5 text-center">암호가 일치하지 않습니다. 다시 확인해주세요.</p>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="closeModal('pin-verify-modal')" class="py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">취소</button>
-                    <button type="submit" id="pin-verify-submit-btn" class="py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-sm">확인 후 실행</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- ==================== 모달 3: 받을 돈 등록 / 수정 ==================== -->
     <div id="expense-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-16 max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-2xl">
@@ -607,7 +478,6 @@
                 <input type="hidden" id="exp-id">
                 <input type="hidden" id="exp-split-mode" value="full">
 
-                <!-- 영수증 / 결제 화면 OCR 자동 인식 (최종 결제 금액 & 날짜 우선 인식) -->
                 <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-50/80 to-blue-50/80 border border-indigo-200/70">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
@@ -629,7 +499,6 @@
                     </div>
                 </div>
 
-                <!-- 정산 방식 선택 (전액 청구 vs 더치페이 1/2) -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">청구 방식 선택</label>
                     <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
@@ -642,7 +511,6 @@
                     </div>
                 </div>
 
-                <!-- 금액 및 다중 통화 입력 -->
                 <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 overflow-hidden">
                     <div class="flex items-center justify-between mb-2 gap-1">
                         <label id="exp-amount-label" class="text-xs font-bold text-slate-700">청구할 금액 입력 <span class="text-rose-500">*</span></label>
@@ -681,13 +549,11 @@
                     </div>
                 </div>
 
-                <!-- 지출 내역명 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">항목 내용 <span class="text-rose-500">*</span></label>
                     <input type="text" id="exp-title" placeholder="예: 저녁 식사, 택시비, 카페, 숙박비" required class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-blue-600">
                 </div>
 
-                <!-- 동적 분류 & 날짜 -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="min-w-0">
                         <div class="flex items-center justify-between mb-1">
@@ -698,8 +564,7 @@
                             </button>
                         </div>
                         <div class="relative">
-                            <select id="exp-category" class="w-full h-[46px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 appearance-none">
-                            </select>
+                            <select id="exp-category" class="w-full h-[46px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 appearance-none"></select>
                             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
                         </div>
                     </div>
@@ -713,13 +578,11 @@
                     </div>
                 </div>
 
-                <!-- 메모 -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">메모 (선택)</label>
                     <input type="text" id="exp-memo" placeholder="예: 카드 결제 완료 / 음료 포함" class="w-full h-[44px] px-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-blue-600">
                 </div>
 
-                <!-- 다중 영수증/증빙 이미지 첨부 -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="text-xs font-bold text-slate-700">영수증 / 결제 화면 첨부 (여러 장 가능)</label>
@@ -735,11 +598,9 @@
                         </div>
                     </label>
                     <input type="file" id="exp-image-input" accept="image/*" multiple onchange="handleMultiImageUpload(event, 'exp')" class="hidden">
-                    
                     <div id="exp-image-preview-grid" class="hidden grid grid-cols-3 gap-2 mt-2.5"></div>
                 </div>
 
-                <!-- 하단 버튼 -->
                 <div class="pt-2 flex gap-2">
                     <button type="button" id="btn-delete-expense" onclick="triggerDeleteExpenseFromModal()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition shrink-0">
                         삭제
@@ -752,7 +613,7 @@
         </div>
     </div>
 
-    <!-- ==================== 모달 4: 분류(카테고리) 추가 · 수정 · 삭제 관리 모달 ==================== -->
+    <!-- ==================== 모달 4: 분류(카테고리) 관리 모달 ==================== -->
     <div id="category-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -778,7 +639,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <input type="text" id="cat-icon-input" value="🧾" maxlength="4" class="w-14 h-[42px] rounded-xl border border-slate-200 bg-white text-center text-lg focus:outline-none focus:border-blue-600 shrink-0" title="직접 이모지 입력 가능">
+                    <input type="text" id="cat-icon-input" value="🧾" maxlength="4" class="w-14 h-[42px] rounded-xl border border-slate-200 bg-white text-center text-lg focus:outline-none focus:border-blue-600 shrink-0">
                     <input type="text" id="cat-name-input" required maxlength="10" placeholder="분류 이름 입력 (예: 쇼핑, 카페)" class="flex-1 min-w-0 h-[42px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
                     <button type="submit" id="cat-submit-btn" class="px-4 h-[42px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0 transition">
                         추가
@@ -810,7 +671,6 @@
             </div>
 
             <form id="repay-form" onsubmit="saveRepayment(event)" class="space-y-4 mt-4">
-                <!-- 송금·이체 완료 화면 OCR 자동 인식 -->
                 <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-50/90 to-teal-50/80 border border-emerald-200/80">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
@@ -893,7 +753,6 @@
                         </div>
                     </label>
                     <input type="file" id="repay-image-input" accept="image/*" multiple onchange="handleMultiImageUpload(event, 'repay')" class="hidden">
-                    
                     <div id="repay-image-preview-grid" class="hidden grid grid-cols-3 gap-2 mt-2.5"></div>
                 </div>
 
@@ -974,12 +833,9 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ==========================================
-        // ★ 깃허브에 그대로 복붙만 하시면 됩니다 (코드 수정 불필요) ★
-        // ==========================================
         const DEFAULT_FIREBASE_CONFIG = {
             apiKey: "",
             authDomain: "",
@@ -999,13 +855,10 @@
                     const decoded = JSON.parse(decodeURIComponent(escape(atob(encodedFb))));
                     if (decoded && decoded.apiKey && decoded.projectId) {
                         localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(decoded));
-                        // iOS Safari에서 '홈 화면에 추가(웹 앱으로 열기 ON)' 시 시작 URL에도 설정이 남도록 ?fb= 파라미터 유지
                         return decoded;
                     }
                 }
-            } catch (e) {
-                console.warn('URL Firebase config parse error:', e);
-            }
+            } catch (e) {}
 
             try {
                 const savedRaw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
@@ -1045,9 +898,7 @@
             for (const key of keys) {
                 const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
                 const match = text.match(regex);
-                if (match && match[1]) {
-                    extracted[key] = match[1].trim();
-                }
+                if (match && match[1]) extracted[key] = match[1].trim();
             }
             return extracted.apiKey && extracted.projectId ? extracted : null;
         }
@@ -1056,7 +907,7 @@
             const rawInput = document.getElementById('fb-config-raw-input').value;
             const parsed = parseFirebaseConfigInput(rawInput);
             if (!parsed) {
-                showToast('설정값에서 apiKey와 projectId를 찾지 못했습니다. Firebase 설정 코드를 확인해주세요.');
+                showToast('설정값에서 apiKey와 projectId를 찾지 못했습니다.');
                 return;
             }
             localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
@@ -1076,7 +927,7 @@
             const shareUrl = `${window.location.origin}${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
             try {
                 await navigator.clipboard.writeText(shareUrl);
-                showToast('연결 링크가 복사되었습니다! 주소창에 붙여넣어 연 뒤 홈 화면에 추가하세요.');
+                showToast('연결 링크가 복사되었습니다!');
             } catch (e) {
                 const tempInput = document.createElement('input');
                 tempInput.value = shareUrl;
@@ -1221,25 +1072,19 @@
 
         let tempExpImages = [];
         let tempRepayImages = [];
-        let pendingSecurityAction = null;
         let galleryState = { images: [], index: 0, title: '', subtitle: '' };
         let selectedPresetCurrency = 'CNY';
 
-        function getCurrencyInfo(code) {
-            return CURRENCY_META[code] || CURRENCY_META.KRW;
-        }
-
+        function getCurrencyInfo(code) { return CURRENCY_META[code] || CURRENCY_META.KRW; }
         function formatForeignAmount(code, amount) {
             const info = getCurrencyInfo(code);
             return `${info.symbol}${Number(amount || 0).toLocaleString('ko-KR')}`;
         }
-
         function getBaseRateForCurrency(code) {
             if (!code || code === 'KRW') return 1;
             if (code === state.baseCurrency && state.exchangeRate > 0) return Number(state.exchangeRate);
             return Number(state.currencyRates?.[code] || getCurrencyInfo(code).defaultRate);
         }
-
         function getEffectiveRateForCurrency(code) {
             if (!code || code === 'KRW') return 1;
             const base = getBaseRateForCurrency(code);
@@ -1247,14 +1092,8 @@
             const eff = base * (1 + fee / 100);
             return eff < 1 ? Number(eff.toFixed(4)) : Number(eff.toFixed(2));
         }
+        function getEffectiveRate() { return getEffectiveRateForCurrency(state.baseCurrency); }
 
-        function getEffectiveRate() {
-            return getEffectiveRateForCurrency(state.baseCurrency);
-        }
-
-        // ==========================================
-        // 홈 화면 항목 클릭 시 상세내역 모달 열기
-        // ==========================================
         function openExpenseDetailModal(id) {
             const item = state.expenses.find(e => e.id === id);
             if (!item) return;
@@ -1334,12 +1173,9 @@
             lucide.createIcons();
         }
 
-        // ==========================================
-        // 정산 모드 및 통화 설정 모달 (일상 원화 vs 해외 외화)
-        // ==========================================
         function openTripSettingsModal() {
             selectedPresetCurrency = state.baseCurrency || 'KRW';
-            document.getElementById('trip-title-input').value = state.tripTitle || '일상 정산';
+            document.getElementById('trip-title-input').value = state.tripTitle || '상하이 정산';
             renderCurrencyPresetGrid();
             document.getElementById('trip-settings-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -1365,57 +1201,36 @@
 
         function selectCurrencyPreset(code) {
             selectedPresetCurrency = code;
-            const titleInput = document.getElementById('trip-title-input');
-            if (code === 'KRW' && titleInput.value.includes('여행')) {
-                titleInput.value = '일상 정산';
-            }
             renderCurrencyPresetGrid();
         }
 
         function saveTripSettings(e) {
             e.preventDefault();
-            const newTitle = document.getElementById('trip-title-input').value.trim() || '일상 정산';
+            const newTitle = document.getElementById('trip-title-input').value.trim() || '상하이 정산';
             state.tripTitle = newTitle;
             state.baseCurrency = selectedPresetCurrency;
-
             if (selectedPresetCurrency !== 'KRW') {
                 state.exchangeRate = getBaseRateForCurrency(selectedPresetCurrency);
                 fetchLiveExchangeRate(false, selectedPresetCurrency);
             }
-
             saveSharedState();
             closeModal('trip-settings-modal');
             render();
             showToast(`'${newTitle}' (${getCurrencyInfo(selectedPresetCurrency).name}) 모드로 설정되었습니다.`);
         }
 
-        // ==========================================
-        // 시스템 정산 알림 및 기기 푸시 Notification 처리
-        // ==========================================
         function triggerBrowserSystemNotification(title, body) {
-            if (!state.notificationsEnabled) return;
-            if (typeof Notification === 'undefined') return;
+            if (!state.notificationsEnabled || typeof Notification === 'undefined') return;
             if (Notification.permission === 'granted') {
-                try {
-                    new Notification(title, { body });
-                } catch (e) {
-                    console.warn('Browser notification display error:', e);
-                }
+                try { new Notification(title, { body }); } catch (e) {}
             }
         }
 
         async function requestBrowserNotificationPermission() {
-            if (typeof Notification === 'undefined') {
-                showToast('현재 브라우저는 기기 푸시 알림을 지원하지 않습니다.');
-                return;
-            }
+            if (typeof Notification === 'undefined') return showToast('현재 브라우저는 기기 푸시 알림을 지원하지 않습니다.');
             const perm = await Notification.requestPermission();
             updateNotificationModalUI();
-            if (perm === 'granted') {
-                showToast('기기 알림 권한이 허용되었습니다.');
-            } else {
-                showToast('브라우저 설정에서 알림 권한을 허용해 주세요.');
-            }
+            showToast(perm === 'granted' ? '기기 알림 권한이 허용되었습니다.' : '브라우저 설정에서 알림 권한을 허용해 주세요.');
         }
 
         function toggleNotificationSetting() {
@@ -1423,14 +1238,10 @@
             saveLocalState();
             updateNotificationModalUI();
             render();
-            if (state.notificationsEnabled) {
-                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-                    requestBrowserNotificationPermission();
-                } else {
-                    showToast('정산 자동 알림 수신이 켜졌습니다.');
-                }
+            if (state.notificationsEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                requestBrowserNotificationPermission();
             } else {
-                showToast('정산 자동 알림 수신이 꺼졌습니다.');
+                showToast(state.notificationsEnabled ? '정산 자동 알림 수신이 켜졌습니다.' : '정산 자동 알림 수신이 꺼졌습니다.');
             }
         }
 
@@ -1445,77 +1256,27 @@
                 dateLabel: getTodayString()
             };
             state.systemNotifications = [notif, ...(state.systemNotifications || [])].slice(0, 20);
-            if (!state.seenNotificationIds.includes(notif.id)) {
-                state.seenNotificationIds.push(notif.id);
-            }
+            if (!state.seenNotificationIds.includes(notif.id)) state.seenNotificationIds.push(notif.id);
         }
 
         function sendSystemRemindNotification() {
             if (state.activeRole !== 'me') return;
-            const title = 'TRIP MONEY 정기 정산 안내';
-            const body = '정산 내역 확인 시기입니다. 정산·상환 탭에서 내역을 확인해 보세요.';
-            publishSystemNotification('system-remind', title, body, 'friend');
+            publishSystemNotification('system-remind', 'TRIP MONEY 정기 정산 안내', '정산 내역 확인 시기입니다. 정산·상환 탭에서 내역을 확인해 보세요.', 'friend');
             saveSharedState();
             updateNotificationModalUI();
             showToast('시스템 정기 정산 안내 알림이 발송되었습니다.');
         }
 
-        function checkThirtyDaysElapsedNotification() {
-            const summary = calculateSummary();
-            if (summary.remainingBalance <= 0) return;
-
-            const allDates = [
-                ...(state.repayments || []).map(r => r.date),
-                ...(state.expenses || []).map(e => e.date)
-            ].filter(Boolean).sort((a, b) => b.localeCompare(a));
-
-            if (allDates.length === 0) return;
-            const lastDateStr = allDates[0];
-            const lastTime = new Date(lastDateStr + 'T00:00:00').getTime();
-            if (isNaN(lastTime)) return;
-
-            const diffDays = Math.floor((Date.now() - lastTime) / (1000 * 60 * 60 * 24));
-            if (diffDays < 30) return;
-
-            const autoKey = `auto-30d-${lastDateStr}`;
-            const alreadyExists = (state.systemNotifications || []).some(n => n.id === autoKey);
-            if (!alreadyExists) {
-                const notif = {
-                    id: autoKey,
-                    type: 'auto-30d',
-                    title: 'TRIP MONEY 정기 안내',
-                    body: '마지막 정산일로부터 한 달이 지났습니다. 정산 내역을 확인해 주세요.',
-                    targetRole: 'all',
-                    createdAt: Date.now(),
-                    dateLabel: getTodayString()
-                };
-                state.systemNotifications = [notif, ...(state.systemNotifications || [])].slice(0, 20);
-                saveSharedState();
-            }
-        }
-
         function processIncomingNotifications() {
             const list = state.systemNotifications || [];
-            if (list.length === 0) return;
-
-            const unseenForMe = list.filter(n => {
-                if (state.seenNotificationIds.includes(n.id)) return false;
-                if (n.targetRole && n.targetRole !== 'all' && n.targetRole !== state.activeRole) return false;
-                return true;
-            });
-
+            const unseenForMe = list.filter(n => !state.seenNotificationIds.includes(n.id) && (!n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole));
             if (unseenForMe.length > 0 && state.notificationsEnabled) {
-                const latest = unseenForMe[0];
-                triggerBrowserSystemNotification(latest.title, latest.body);
+                triggerBrowserSystemNotification(unseenForMe[0].title, unseenForMe[0].body);
             }
         }
 
         function getUnreadNotifications() {
-            return (state.systemNotifications || []).filter(n => {
-                if (state.seenNotificationIds.includes(n.id)) return false;
-                if (n.targetRole && n.targetRole !== 'all' && n.targetRole !== state.activeRole) return false;
-                return true;
-            });
+            return (state.systemNotifications || []).filter(n => !state.seenNotificationIds.includes(n.id) && (!n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole));
         }
 
         function markAllNotificationsRead() {
@@ -1543,50 +1304,26 @@
         function updateNotificationModalUI() {
             const toggleBtn = document.getElementById('notif-toggle-btn');
             if (toggleBtn) {
-                if (state.notificationsEnabled) {
-                    toggleBtn.className = 'w-12 h-7 rounded-full bg-blue-600 p-1 transition-colors flex items-center justify-end shrink-0';
-                } else {
-                    toggleBtn.className = 'w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start shrink-0';
-                }
+                toggleBtn.className = state.notificationsEnabled
+                    ? 'w-12 h-7 rounded-full bg-blue-600 p-1 transition-colors flex items-center justify-end shrink-0'
+                    : 'w-12 h-7 rounded-full bg-slate-300 p-1 transition-colors flex items-center justify-start shrink-0';
             }
-
             const permEl = document.getElementById('browser-perm-status');
             if (permEl) {
-                if (typeof Notification === 'undefined') {
-                    permEl.textContent = '기기 푸시 권한: 브라우저 미지원';
-                } else if (Notification.permission === 'granted') {
-                    permEl.textContent = '기기 푸시 권한: 허용됨';
-                    permEl.className = 'text-emerald-600 font-bold';
-                } else if (Notification.permission === 'denied') {
-                    permEl.textContent = '기기 푸시 권한: 차단됨 (설정에서 변경 가능)';
-                    permEl.className = 'text-rose-500 font-bold';
-                } else {
-                    permEl.textContent = '기기 푸시 권한: 미설정';
-                }
+                if (typeof Notification === 'undefined') permEl.textContent = '기기 푸시 권한: 브라우저 미지원';
+                else if (Notification.permission === 'granted') { permEl.textContent = '기기 푸시 권한: 허용됨'; permEl.className = 'text-emerald-600 font-bold'; }
+                else if (Notification.permission === 'denied') { permEl.textContent = '기기 푸시 권한: 차단됨'; permEl.className = 'text-rose-500 font-bold'; }
+                else permEl.textContent = '기기 푸시 권한: 미설정';
             }
-
             const ownerBox = document.getElementById('owner-remind-trigger-box');
-            if (ownerBox) {
-                if (state.activeRole === 'me') {
-                    ownerBox.classList.remove('hidden');
-                } else {
-                    ownerBox.classList.add('hidden');
-                }
-            }
+            if (ownerBox) ownerBox.classList.toggle('hidden', state.activeRole !== 'me');
 
             const listEl = document.getElementById('notification-history-list');
             if (listEl) {
-                const visibleList = (state.systemNotifications || []).filter(n =>
-                    !n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole
-                );
-                if (visibleList.length === 0) {
-                    listEl.innerHTML = `
-                        <div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100">
-                            <p class="text-xs font-bold text-slate-400">수신된 정산 알림이 없습니다.</p>
-                        </div>
-                    `;
-                } else {
-                    listEl.innerHTML = visibleList.map(n => {
+                const visibleList = (state.systemNotifications || []).filter(n => !n.targetRole || n.targetRole === 'all' || n.targetRole === state.activeRole);
+                listEl.innerHTML = visibleList.length === 0
+                    ? `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100"><p class="text-xs font-bold text-slate-400">수신된 정산 알림이 없습니다.</p></div>`
+                    : visibleList.map(n => {
                         const isUnread = !state.seenNotificationIds.includes(n.id);
                         return `
                             <div class="p-3 rounded-2xl border ${isUnread ? 'bg-blue-50/70 border-blue-200' : 'bg-white border-slate-100'} space-y-1">
@@ -1601,14 +1338,11 @@
                             </div>
                         `;
                     }).join('');
-                }
             }
         }
 
         function getCategoryMeta(catName) {
-            const found = (state.categories || DEFAULT_CATEGORIES).find(c => c.name === catName);
-            if (found) return found;
-            return { name: catName || '기타', icon: '🧾', bg: 'bg-slate-100' };
+            return (state.categories || DEFAULT_CATEGORIES).find(c => c.name === catName) || { name: catName || '기타', icon: '🧾', bg: 'bg-slate-100' };
         }
 
         function renderCategorySelectOptions(selectedValue = null) {
@@ -1616,22 +1350,12 @@
             if (!selectEl) return;
             const list = state.categories && state.categories.length > 0 ? state.categories : DEFAULT_CATEGORIES;
             const currentVal = selectedValue || selectEl.value || list[0].name;
-
-            let optionsHtml = list.map(cat =>
-                `<option value="${cat.name}">${cat.icon} ${cat.name}</option>`
-            ).join('');
-
-            if (currentVal && !list.some(c => c.name === currentVal)) {
-                optionsHtml += `<option value="${currentVal}">🧾 ${currentVal}</option>`;
-            }
-
+            let optionsHtml = list.map(cat => `<option value="${cat.name}">${cat.icon} ${cat.name}</option>`).join('');
+            if (currentVal && !list.some(c => c.name === currentVal)) optionsHtml += `<option value="${currentVal}">🧾 ${currentVal}</option>`;
             selectEl.innerHTML = optionsHtml;
             selectEl.value = currentVal;
         }
 
-        // ==========================================
-        // 분류(카테고리) 추가 · 수정 · 삭제 관리 모달 로직
-        // ==========================================
         function openCategoryManagerModal() {
             resetCategoryForm();
             renderEmojiPresets();
@@ -1644,15 +1368,11 @@
             const container = document.getElementById('cat-emoji-presets');
             if (!container) return;
             container.innerHTML = EMOJI_PRESETS.map(emoji => `
-                <button type="button" onclick="selectCategoryEmoji('${emoji}')" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:border-blue-500 flex items-center justify-center text-base shrink-0 transition">
-                    ${emoji}
-                </button>
+                <button type="button" onclick="selectCategoryEmoji('${emoji}')" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:border-blue-500 flex items-center justify-center text-base shrink-0 transition">${emoji}</button>
             `).join('');
         }
 
-        function selectCategoryEmoji(emoji) {
-            document.getElementById('cat-icon-input').value = emoji;
-        }
+        function selectCategoryEmoji(emoji) { document.getElementById('cat-icon-input').value = emoji; }
 
         function resetCategoryForm() {
             document.getElementById('cat-edit-index').value = '-1';
@@ -1680,43 +1400,22 @@
             const editIdx = parseInt(document.getElementById('cat-edit-index').value, 10);
             const iconVal = (document.getElementById('cat-icon-input').value || '🧾').trim();
             const nameVal = document.getElementById('cat-name-input').value.trim();
-
-            if (!nameVal) {
-                showToast('분류 이름을 입력해주세요.');
-                return;
-            }
+            if (!nameVal) return showToast('분류 이름을 입력해주세요.');
 
             const duplicateIdx = state.categories.findIndex(c => c.name === nameVal);
-            if (duplicateIdx !== -1 && duplicateIdx !== editIdx) {
-                showToast('이미 존재하는 분류 이름입니다.');
-                return;
-            }
+            if (duplicateIdx !== -1 && duplicateIdx !== editIdx) return showToast('이미 존재하는 분류 이름입니다.');
 
             if (editIdx >= 0 && state.categories[editIdx]) {
                 const oldName = state.categories[editIdx].name;
-                state.categories[editIdx] = {
-                    ...state.categories[editIdx],
-                    icon: iconVal,
-                    name: nameVal
-                };
+                state.categories[editIdx] = { ...state.categories[editIdx], icon: iconVal, name: nameVal };
                 if (oldName !== nameVal) {
-                    state.expenses.forEach(exp => {
-                        if (exp.category === oldName) {
-                            exp.category = nameVal;
-                        }
-                    });
+                    state.expenses.forEach(exp => { if (exp.category === oldName) exp.category = nameVal; });
                 }
                 showToast(`'${nameVal}' 분류가 수정되었습니다.`);
             } else {
-                const bgColor = BG_PALETTE[state.categories.length % BG_PALETTE.length];
-                state.categories.push({
-                    name: nameVal,
-                    icon: iconVal,
-                    bg: bgColor
-                });
+                state.categories.push({ name: nameVal, icon: iconVal, bg: BG_PALETTE[state.categories.length % BG_PALETTE.length] });
                 showToast(`'${nameVal}' 분류가 추가되었습니다.`);
             }
-
             resetCategoryForm();
             renderCategoryManagerList();
             renderCategorySelectOptions(nameVal);
@@ -1725,13 +1424,9 @@
         }
 
         function deleteCategoryItem(index) {
-            if (state.categories.length <= 1) {
-                showToast('최소 1개 이상의 분류가 필요합니다.');
-                return;
-            }
+            if (state.categories.length <= 1) return showToast('최소 1개 이상의 분류가 필요합니다.');
             const target = state.categories[index];
             if (!target) return;
-
             state.categories.splice(index, 1);
             resetCategoryForm();
             renderCategoryManagerList();
@@ -1748,7 +1443,7 @@
             renderCategorySelectOptions('식비');
             saveSharedState();
             render();
-            showToast('기본 분류 5개(식비·교통·숙박·관광·기타)로 복원되었습니다.');
+            showToast('기본 분류 5개로 복원되었습니다.');
         }
 
         function renderCategoryManagerList() {
@@ -1761,42 +1456,28 @@
                         <span class="text-xs font-extrabold text-slate-800 truncate">${cat.name}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="startEditCategory(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-[11px] font-bold text-slate-600 transition">
-                            수정
-                        </button>
-                        <button type="button" onclick="deleteCategoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600 transition">
-                            삭제
-                        </button>
+                        <button type="button" onclick="startEditCategory(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-[11px] font-bold text-slate-600 transition">수정</button>
+                        <button type="button" onclick="deleteCategoryItem(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600 transition">삭제</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function formatKRW(num) {
-            return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원';
-        }
-
+        function formatKRW(num) { return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원'; }
         function formatKoreanDateDisplay(isoStr) {
             if (!isoStr) return '';
             const parts = isoStr.split('-');
-            if (parts.length !== 3) return isoStr;
-            return `${parts[0]}. ${Number(parts[1])}. ${Number(parts[2])}.`;
+            return parts.length === 3 ? `${parts[0]}. ${Number(parts[1])}. ${Number(parts[2])}.` : isoStr;
         }
-
         function syncDateDisplay(inputId, displayId) {
             const val = document.getElementById(inputId).value;
             const displayEl = document.getElementById(displayId);
-            if (displayEl && val) {
-                displayEl.textContent = formatKoreanDateDisplay(val);
-            }
+            if (displayEl && val) displayEl.textContent = formatKoreanDateDisplay(val);
         }
-
         function getTodayString() {
             const d = new Date();
-            const offset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
         }
-
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-message').textContent = msg;
@@ -1808,26 +1489,13 @@
             }, 2600);
         }
 
-        function getActiveAccount() {
-            return state.accounts[state.activeRole] || state.accounts.me;
-        }
-
-        function getFriendName() {
-            return state.accounts.friend?.name || '현선';
-        }
-
-        function isAccountConfigured(acc) {
-            return Boolean(acc && ((acc.pin && String(acc.pin).length >= 4) || acc.googleUid || acc.googleEmail));
-        }
-
+        function getActiveAccount() { return state.accounts[state.activeRole] || state.accounts.me; }
+        function getFriendName() { return state.accounts.friend?.name || '현선'; }
+        function isAccountConfigured(acc) { return Boolean(acc && (acc.googleUid || acc.googleEmail || googleUserProfile)); }
         function isCurrentUserGoogleOwner(acc) {
             if (!acc || !googleUserProfile) return false;
-            return Boolean(
-                (acc.googleUid && acc.googleUid === googleUserProfile.uid) ||
-                (acc.googleEmail && googleUserProfile.email && acc.googleEmail.toLowerCase() === googleUserProfile.email.toLowerCase())
-            );
+            return Boolean((acc.googleUid && acc.googleUid === googleUserProfile.uid) || (acc.googleEmail && googleUserProfile.email && acc.googleEmail.toLowerCase() === googleUserProfile.email.toLowerCase()));
         }
-
         function normalizeImagesArray(item) {
             if (!item) return [];
             if (Array.isArray(item.images)) return item.images.filter(Boolean);
@@ -1835,63 +1503,29 @@
             return [];
         }
 
-        // ==========================================
-        // 실시간 시장 환율 자동 조회 (선택된 외화 -> KRW)
-        // ==========================================
         async function fetchLiveExchangeRate(manualTrigger = false, targetCode = null) {
             const currencyCode = targetCode || (state.baseCurrency === 'KRW' ? 'CNY' : state.baseCurrency);
             if (currencyCode === 'KRW') return;
-
-            const btn = document.getElementById('fetch-live-rate-btn');
-            const statusEl = document.getElementById('live-rate-status');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>실시간 환율 불러오는 중...</span>`;
-                lucide.createIcons();
-            }
-
             try {
                 const res = await fetch(`https://open.er-api.com/v6/latest/${currencyCode}`);
-                if (!res.ok) throw new Error('환율 API 응답 오류');
+                if (!res.ok) throw new Error();
                 const data = await res.json();
                 const krwRate = data?.rates?.KRW;
-
                 if (typeof krwRate === 'number' && krwRate > 0) {
                     const roundedRate = krwRate < 1 ? Number(krwRate.toFixed(4)) : Number(krwRate.toFixed(2));
                     state.currencyRates = state.currencyRates || {};
                     state.currencyRates[currencyCode] = roundedRate;
-                    if (state.baseCurrency === currencyCode) {
-                        state.exchangeRate = roundedRate;
-                    }
+                    if (state.baseCurrency === currencyCode) state.exchangeRate = roundedRate;
                     state.liveRateUpdatedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
                     saveSharedState();
                     render();
-                    if (manualTrigger) {
-                        showToast(`실시간 시장 환율 반영 완료: 1 ${currencyCode} = ${roundedRate}원`);
-                    }
-                } else {
-                    throw new Error('원화 환율 데이터 없음');
+                    if (manualTrigger) showToast(`실시간 시장 환율 반영 완료: 1 ${currencyCode} = ${roundedRate}원`);
                 }
             } catch (err) {
-                console.warn('실시간 환율 자동 조회 실패:', err);
-                if (manualTrigger) {
-                    showToast('실시간 환율 조회에 실패했습니다. 네트워크 상태를 확인해주세요.');
-                }
-                if (statusEl) {
-                    statusEl.textContent = '자동 조회 실패 (수동 입력 가능)';
-                }
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = `<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>실시간 시장 환율 자동 불러오기 (${currencyCode} → KRW)</span>`;
-                    lucide.createIcons();
-                }
+                if (manualTrigger) showToast('실시간 환율 조회에 실패했습니다.');
             }
         }
 
-        // ==========================================
-        // 영수증 / 결제·이체 화면 OCR 자동 인식 (최종 결제 금액 & 날짜 최우선)
-        // ==========================================
         function parseReceiptTextForAmountAndDate(rawText) {
             const text = String(rawText || '');
             let detectedCurrency = null;
@@ -1899,12 +1533,7 @@
             let detectedDate = null;
 
             const dateMatch = text.match(/(20\d{2})\s*[-./년]\s*(0?[1-9]|1[0-2])\s*[-./월]\s*(0?[1-9]|[12]\d|3[01])/);
-            if (dateMatch) {
-                const yyyy = dateMatch[1];
-                const mm = String(dateMatch[2]).padStart(2, '0');
-                const dd = String(dateMatch[3]).padStart(2, '0');
-                detectedDate = `${yyyy}-${mm}-${dd}`;
-            }
+            if (dateMatch) detectedDate = `${dateMatch[1]}-${String(dateMatch[2]).padStart(2, '0')}-${String(dateMatch[3]).padStart(2, '0')}`;
 
             const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const finalAmountKeywords = /(최종\s*결제\s*금액|실\s*결제\s*금액|총\s*결제\s*금액|결제\s*금액|합\s*계|총\s*액|이체\s*금액|송금\s*금액|입금\s*금액|보낸\s*금액|grand\s*total|total\s*amount|total|amount\s*paid)/i;
@@ -1913,25 +1542,17 @@
             const extractNumberFromSegment = (seg) => {
                 const usdM = seg.match(/(?:\$|USD)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
                 if (usdM) return { currency: 'USD', amount: parseFloat(usdM[1].replace(/,/g, '')) };
-
                 const eurM = seg.match(/(?:€|EUR)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
                 if (eurM) return { currency: 'EUR', amount: parseFloat(eurM[1].replace(/,/g, '')) };
-
-                const cnyM = seg.match(/(?:¥|￥|CNY|RMB)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i)
-                    || seg.match(/([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:元|위안|CNY|RMB)/i);
+                const cnyM = seg.match(/(?:¥|￥|CNY|RMB)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) || seg.match(/([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:元|위안|CNY|RMB)/i);
                 if (cnyM) return { currency: state.baseCurrency === 'JPY' ? 'JPY' : 'CNY', amount: parseFloat(cnyM[1].replace(/,/g, '')) };
-
                 const cleanSeg = seg.replace(/-\s*[0-9,]+(?:\.[0-9]+)?\s*원?/g, '');
-                const krwM = cleanSeg.match(/(?:₩|KRW)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})/i)
-                    || cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/);
+                const krwM = cleanSeg.match(/(?:₩|KRW)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})/i) || cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/);
                 if (krwM) return { currency: 'KRW', amount: parseFloat(krwM[1].replace(/,/g, '')) };
-
                 const numM = cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]{3,8}(?:\.[0-9]{1,2})?)/);
                 if (numM) {
                     const val = parseFloat(numM[1].replace(/,/g, ''));
-                    if (!isNaN(val) && val > 0) {
-                        return { currency: String(numM[1]).includes('.') ? (state.baseCurrency !== 'KRW' ? state.baseCurrency : 'CNY') : 'KRW', amount: val };
-                    }
+                    if (!isNaN(val) && val > 0) return { currency: String(numM[1]).includes('.') ? (state.baseCurrency !== 'KRW' ? state.baseCurrency : 'CNY') : 'KRW', amount: val };
                 }
                 return null;
             };
@@ -1939,8 +1560,7 @@
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
                 if (finalAmountKeywords.test(line) && !/결제\s*방법|결제\s*수단|결제\s*완료/.test(line)) {
-                    const combined = line + ' ' + (lines[i + 1] || '');
-                    const hit = extractNumberFromSegment(combined);
+                    const hit = extractNumberFromSegment(line + ' ' + (lines[i + 1] || ''));
                     if (hit && hit.amount > 0) {
                         detectedCurrency = hit.currency;
                         detectedAmount = hit.amount;
@@ -1950,72 +1570,11 @@
             }
 
             if (detectedAmount === null) {
-                const filteredText = lines
-                    .filter(l => !discountOrOriginalKeywords.test(l) && !/-\s*[0-9,]+/.test(l))
-                    .join('\n');
-
-                const usdPatterns = [/(?:\$|USD)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi];
-                const eurPatterns = [/(?:€|EUR)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi];
-                const cnyPatterns = [
-                    /(?:¥|￥|CNY|RMB)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/gi,
-                    /([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:元|위안|CNY|RMB)/gi
-                ];
-                const krwPatterns = [
-                    /(?:₩|KRW)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})/gi,
-                    /([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/gi
-                ];
-
-                const extractLastOrMax = (patterns, minVal, maxVal, preferLast = false) => {
-                    const list = [];
-                    for (const regex of patterns) {
-                        let m;
-                        while ((m = regex.exec(filteredText)) !== null) {
-                            const val = parseFloat(m[1].replace(/,/g, ''));
-                            if (!isNaN(val) && val >= minVal && val <= maxVal) list.push(val);
-                        }
-                    }
-                    if (list.length === 0) return null;
-                    return preferLast ? list[list.length - 1] : Math.max(...list);
-                };
-
-                const usdVal = extractLastOrMax(usdPatterns, 0.1, 500000, true);
-                const eurVal = extractLastOrMax(eurPatterns, 0.1, 500000, true);
-                const cnyVal = extractLastOrMax(cnyPatterns, 0.1, 500000, true);
-                const krwVal = extractLastOrMax(krwPatterns, 100, 100000000, true);
-
-                if (krwVal !== null && usdVal === null && eurVal === null && cnyVal === null) {
+                const filteredText = lines.filter(l => !discountOrOriginalKeywords.test(l) && !/-\s*[0-9,]+/.test(l)).join('\n');
+                const krwMatches = [...filteredText.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/g)].map(m => parseFloat(m[1].replace(/,/g, ''))).filter(v => v >= 100);
+                if (krwMatches.length > 0) {
                     detectedCurrency = 'KRW';
-                    detectedAmount = krwVal;
-                } else if (usdVal !== null) {
-                    detectedCurrency = 'USD';
-                    detectedAmount = usdVal;
-                } else if (eurVal !== null) {
-                    detectedCurrency = 'EUR';
-                    detectedAmount = eurVal;
-                } else if (cnyVal !== null) {
-                    detectedCurrency = state.baseCurrency === 'JPY' ? 'JPY' : 'CNY';
-                    detectedAmount = cnyVal;
-                } else if (krwVal !== null) {
-                    detectedCurrency = 'KRW';
-                    detectedAmount = krwVal;
-                } else {
-                    const commaIntMatches = [...filteredText.matchAll(/\b([0-9]{1,3}(?:,[0-9]{3})+)\b/g)]
-                        .map(m => parseInt(m[1].replace(/,/g, ''), 10))
-                        .filter(v => v >= 500 && v < 50000000);
-                    const decimalMatches = [...filteredText.matchAll(/\b([0-9]{1,5}\.[0-9]{1,2})\b/g)]
-                        .map(m => parseFloat(m[1]))
-                        .filter(v => v > 0 && v < 100000);
-
-                    if (state.baseCurrency === 'KRW' && commaIntMatches.length > 0) {
-                        detectedCurrency = 'KRW';
-                        detectedAmount = commaIntMatches[commaIntMatches.length - 1];
-                    } else if (decimalMatches.length > 0) {
-                        detectedCurrency = state.baseCurrency !== 'KRW' ? state.baseCurrency : 'CNY';
-                        detectedAmount = decimalMatches[decimalMatches.length - 1];
-                    } else if (commaIntMatches.length > 0) {
-                        detectedCurrency = 'KRW';
-                        detectedAmount = commaIntMatches[commaIntMatches.length - 1];
-                    }
+                    detectedAmount = krwMatches[krwMatches.length - 1];
                 }
             }
 
@@ -2025,91 +1584,38 @@
         async function handleReceiptOCR(event, targetType = 'exp') {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             const isRepay = targetType === 'repay';
             const progressBox = document.getElementById(isRepay ? 'repay-ocr-progress-box' : 'ocr-progress-box');
             const progressText = document.getElementById(isRepay ? 'repay-ocr-progress-text' : 'ocr-progress-text');
             progressBox.classList.remove('hidden');
-            progressText.textContent = '사진 압축 및 스캔 준비 중...';
+            progressText.textContent = '사진 분석 중...';
 
             try {
                 const compressed = await compressImageFile(file);
-                if (isRepay) {
-                    tempRepayImages.push(compressed);
-                    renderMultiImagePreviews('repay');
-                } else {
-                    tempExpImages.push(compressed);
-                    renderMultiImagePreviews('exp');
-                }
+                if (isRepay) { tempRepayImages.push(compressed); renderMultiImagePreviews('repay'); }
+                else { tempExpImages.push(compressed); renderMultiImagePreviews('exp'); }
 
-                if (typeof Tesseract === 'undefined') {
-                    throw new Error('OCR 모듈을 불러오지 못했습니다.');
-                }
-
-                progressText.textContent = '결제 금액·날짜 분석 중...';
-                const result = await Tesseract.recognize(compressed, 'eng+kor+chi_sim', {
-                    logger: m => {
-                        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-                            progressText.textContent = `글자 인식 중... (${Math.round(m.progress * 100)}%)`;
-                        }
-                    }
-                });
-
-                const rawText = result?.data?.text || '';
-                const { detectedCurrency, detectedAmount, detectedDate } = parseReceiptTextForAmountAndDate(rawText);
-
-                if (isRepay) {
-                    if (detectedAmount !== null && detectedAmount > 0) {
-                        const krwAmt = detectedCurrency && detectedCurrency !== 'KRW'
-                            ? Math.round(detectedAmount * getEffectiveRateForCurrency(detectedCurrency))
-                            : Math.round(detectedAmount);
-                        document.getElementById('repay-amount').value = krwAmt;
-                    }
-                    if (detectedDate) {
-                        document.getElementById('repay-date').value = detectedDate;
-                        syncDateDisplay('repay-date', 'repay-date-display');
-                    }
-
-                    if (detectedAmount !== null) {
-                        const finalVal = Number(document.getElementById('repay-amount').value);
-                        showToast(`인식 완료: ${finalVal.toLocaleString('ko-KR')}원${detectedDate ? ` · ${detectedDate}` : ''} 자동 입력됨`);
+                if (typeof Tesseract !== 'undefined') {
+                    const result = await Tesseract.recognize(compressed, 'eng+kor+chi_sim');
+                    const { detectedCurrency, detectedAmount, detectedDate } = parseReceiptTextForAmountAndDate(result?.data?.text || '');
+                    if (isRepay) {
+                        if (detectedAmount > 0) document.getElementById('repay-amount').value = Math.round(detectedAmount);
+                        if (detectedDate) { document.getElementById('repay-date').value = detectedDate; syncDateDisplay('repay-date', 'repay-date-display'); }
                     } else {
-                        showToast('이체 사진은 첨부되었으나 금액을 찾지 못했습니다. 직접 입력해주세요.');
+                        if (detectedCurrency) document.getElementById('exp-currency').value = detectedCurrency;
+                        if (detectedAmount > 0) { document.getElementById('exp-amount').value = detectedAmount; updateExpensePreview(); }
+                        if (detectedDate) { document.getElementById('exp-date').value = detectedDate; syncDateDisplay('exp-date', 'exp-date-display'); }
                     }
-                } else {
-                    if (detectedCurrency) {
-                        document.getElementById('exp-currency').value = detectedCurrency;
-                    }
-                    if (detectedAmount !== null && detectedAmount > 0) {
-                        document.getElementById('exp-amount').value = detectedAmount;
-                        updateExpensePreview();
-                    }
-                    if (detectedDate) {
-                        document.getElementById('exp-date').value = detectedDate;
-                        syncDateDisplay('exp-date', 'exp-date-display');
-                    }
-
-                    if (detectedAmount !== null) {
-                        const unitLabel = detectedCurrency === 'KRW'
-                            ? `${detectedAmount.toLocaleString('ko-KR')}원 (KRW)`
-                            : `${formatForeignAmount(detectedCurrency, detectedAmount)} (${detectedCurrency})`;
-                        showToast(`인식 완료: ${unitLabel}${detectedDate ? ` · ${detectedDate}` : ''} 자동 입력됨`);
-                    } else {
-                        showToast('사진은 첨부되었으나 금액을 명확히 찾지 못했습니다. 직접 입력해주세요.');
-                    }
+                    showToast(detectedAmount ? '금액과 날짜가 자동 입력되었습니다.' : '사진이 첨부되었습니다.');
                 }
-            } catch (err) {
-                console.warn('OCR 인식 오류:', err);
-                showToast('자동 인식 중 오류가 발생했습니다. 금액을 직접 입력해주세요.');
+            } catch (e) {
+                showToast('사진이 첨부되었습니다.');
             } finally {
                 progressBox.classList.add('hidden');
                 event.target.value = '';
             }
         }
 
-        // ==========================================
-        // 내 입금 계좌 저장 및 원클릭 복사
-        // ==========================================
         function openBankModal() {
             document.getElementById('bank-name-input').value = state.bankAccount?.bankName || '';
             document.getElementById('bank-number-input').value = state.bankAccount?.accountNumber || '';
@@ -2123,12 +1629,7 @@
             const bankName = document.getElementById('bank-name-input').value.trim();
             const accountNumber = document.getElementById('bank-number-input').value.trim();
             const holderName = document.getElementById('bank-holder-input').value.trim();
-
-            if (!bankName || !accountNumber) {
-                showToast('은행명과 계좌번호를 입력해주세요.');
-                return;
-            }
-
+            if (!bankName || !accountNumber) return showToast('은행명과 계좌번호를 입력해주세요.');
             state.bankAccount = { bankName, accountNumber, holderName };
             saveSharedState();
             closeModal('bank-modal');
@@ -2138,73 +1639,17 @@
 
         async function copyBankAccount() {
             const { bankName, accountNumber, holderName } = state.bankAccount || {};
-            if (!accountNumber) {
-                openBankModal();
-                return;
-            }
+            if (!accountNumber) return openBankModal();
             const copyText = `${bankName} ${accountNumber}${holderName ? ` (${holderName})` : ''}`;
-            try {
-                await navigator.clipboard.writeText(copyText);
-                showToast(`계좌 복사 완료: ${copyText}`);
-            } catch (e) {
-                const tempInput = document.createElement('input');
-                tempInput.value = copyText;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempInput);
-                showToast(`계좌 복사 완료: ${copyText}`);
-            }
+            try { await navigator.clipboard.writeText(copyText); } catch (e) {}
+            showToast(`계좌 복사 완료: ${copyText}`);
         }
 
-        // ==========================================
-        // 데이터 백업(CSV / JSON) 및 새 정산 초기화
-        // ==========================================
         function exportLedgerCSV() {
-            const summary = calculateSummary();
-            const rows = [
-                ['구분', '날짜', '분류/수단', '항목내용', '청구방식', '통화', '원금', '적용환율', '원화금액', '작성자', '메모']
-            ];
-
-            state.expenses.forEach(exp => {
-                rows.push([
-                    '받을돈',
-                    exp.date,
-                    exp.category,
-                    exp.title,
-                    exp.splitMode === 'half' ? '더치페이(1/2)' : '전액청구',
-                    exp.currency,
-                    exp.originalAmount,
-                    exp.rateApplied || 1,
-                    exp.krwAmount,
-                    exp.authorName || '나',
-                    exp.memo || ''
-                ]);
-            });
-
-            state.repayments.forEach(rep => {
-                rows.push([
-                    '상환입금',
-                    rep.date,
-                    rep.method,
-                    `${getFriendName()} 상환`,
-                    '-',
-                    'KRW',
-                    rep.amount,
-                    1,
-                    rep.amount,
-                    rep.authorName || '나',
-                    rep.memo || ''
-                ]);
-            });
-
-            rows.push([]);
-            rows.push(['요약', '총 청구 금액', summary.totalReceivable, '총 상환 금액', summary.totalRepaid, '남은 미정산 잔액', summary.remainingBalance]);
-
-            const csvContent = '\uFEFF' + rows.map(r =>
-                r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
-            ).join('\n');
-
+            const rows = [['구분', '날짜', '분류/수단', '항목내용', '청구방식', '통화', '원금', '적용환율', '원화금액', '작성자', '메모']];
+            state.expenses.forEach(exp => rows.push(['받을돈', exp.date, exp.category, exp.title, exp.splitMode === 'half' ? '더치페이(1/2)' : '전액청구', exp.currency, exp.originalAmount, exp.rateApplied || 1, exp.krwAmount, exp.authorName || '나', exp.memo || '']));
+            state.repayments.forEach(rep => rows.push(['상환입금', rep.date, rep.method, `${getFriendName()} 상환`, '-', 'KRW', rep.amount, 1, rep.amount, rep.authorName || '나', rep.memo || '']));
+            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2212,32 +1657,18 @@
             a.download = `TRIP_MONEY_${state.tripTitle || '정산내역'}_${getTodayString()}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('엑셀(CSV) 정산 내역 파일이 다운로드되었습니다.');
+            showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
         }
 
         function exportBackupJSON() {
-            const backupPayload = {
-                exportedAt: new Date().toISOString(),
-                version: 5,
-                tripTitle: state.tripTitle,
-                baseCurrency: state.baseCurrency,
-                accounts: state.accounts,
-                categories: state.categories,
-                bankAccount: state.bankAccount,
-                exchangeRate: state.exchangeRate,
-                currencyRates: state.currencyRates,
-                cardFeePercent: state.cardFeePercent,
-                expenses: state.expenses,
-                repayments: state.repayments
-            };
-            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = `TRIP_MONEY_전체백업_${getTodayString()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('전체 데이터 백업(JSON) 파일이 저장되었습니다.');
+            showToast('전체 백업(JSON) 파일이 저장되었습니다.');
         }
 
         function importBackupJSON(event) {
@@ -2247,127 +1678,76 @@
             reader.onload = function(evt) {
                 try {
                     const parsed = JSON.parse(evt.target.result);
-                    if (!Array.isArray(parsed.expenses) || !Array.isArray(parsed.repayments)) {
-                        throw new Error('올바른 백업 파일 형식이 아닙니다.');
-                    }
-                    if (parsed.tripTitle) state.tripTitle = parsed.tripTitle;
-                    if (parsed.baseCurrency) state.baseCurrency = parsed.baseCurrency;
-                    if (parsed.accounts) state.accounts = parsed.accounts;
-                    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) state.categories = parsed.categories;
-                    if (parsed.bankAccount) state.bankAccount = parsed.bankAccount;
-                    if (typeof parsed.exchangeRate === 'number') state.exchangeRate = parsed.exchangeRate;
-                    if (parsed.currencyRates) state.currencyRates = parsed.currencyRates;
-                    if (typeof parsed.cardFeePercent === 'number') state.cardFeePercent = parsed.cardFeePercent;
-                    state.expenses = parsed.expenses.map(item => ({ ...item, images: normalizeImagesArray(item) }));
-                    state.repayments = parsed.repayments.map(item => ({ ...item, images: normalizeImagesArray(item) }));
-
+                    state = { ...state, ...parsed };
                     saveSharedState();
                     closeModal('account-modal');
                     render();
-                    showToast('백업 파일에서 모든 내역이 복원되었습니다!');
+                    showToast('백업 파일에서 복원되었습니다!');
                 } catch (err) {
-                    showToast('백업 파일을 읽을 수 없습니다. 올바른 JSON 파일인지 확인해주세요.');
-                } finally {
-                    event.target.value = '';
+                    showToast('올바른 JSON 백업 파일이 아닙니다.');
                 }
             };
             reader.readAsText(file);
         }
 
         function requestResetLedger() {
-            const activeAcc = getActiveAccount();
-            if (!isAccountConfigured(activeAcc)) {
-                state.expenses = [];
-                state.repayments = [];
-                saveSharedState();
-                closeModal('account-modal');
-                render();
-                showToast('새 정산을 시작할 수 있도록 내역이 초기화되었습니다.');
-                return;
-            }
-            openPinVerifyModal('reset-ledger', 'all', state.activeRole, activeAcc.name);
+            state.expenses = [];
+            state.repayments = [];
+            closeModal('account-modal');
+            saveSharedState();
+            showToast('새 정산을 위해 모든 내역이 초기화되었습니다.');
+            render();
         }
 
-        // ==========================================
-        // 구글(Google) 소셜 로그인 및 계정 매칭
-        // ==========================================
-        async function handleGoogleSignIn() {
-            if (!auth) {
-                showToast('Firebase 설정을 먼저 연결해야 Google 로그인을 사용할 수 있습니다.');
-                return;
+        function assignGoogleUserRole(user) {
+            if (!user || user.isAnonymous) return;
+            const meAcc = state.accounts.me;
+            const friendAcc = state.accounts.friend;
+            const isMe = (meAcc.googleUid && meAcc.googleUid === user.uid) || (meAcc.googleEmail && user.email && meAcc.googleEmail.toLowerCase() === user.email.toLowerCase());
+            const isFriend = (friendAcc.googleUid && friendAcc.googleUid === user.uid) || (friendAcc.googleEmail && user.email && friendAcc.googleEmail.toLowerCase() === user.email.toLowerCase());
+
+            if (isMe) {
+                state.activeRole = 'me';
+            } else if (isFriend) {
+                state.activeRole = 'friend';
+            } else if (!meAcc.googleUid && !meAcc.googleEmail) {
+                state.activeRole = 'me';
+                state.accounts.me = {
+                    ...meAcc,
+                    name: user.displayName || meAcc.name,
+                    googleEmail: user.email || null,
+                    googleUid: user.uid,
+                    isConfigured: true
+                };
+            } else if (!friendAcc.googleUid && !friendAcc.googleEmail) {
+                state.activeRole = 'friend';
+                state.accounts.friend = {
+                    ...friendAcc,
+                    name: user.displayName || friendAcc.name,
+                    googleEmail: user.email || null,
+                    googleUid: user.uid,
+                    isConfigured: true
+                };
             }
+        }
+
+        async function handleGoogleSignIn() {
+            if (!auth) return showToast('Firebase 설정을 먼저 연결해주세요.');
             try {
+                await setPersistence(auth, browserLocalPersistence);
                 const provider = new GoogleAuthProvider();
                 provider.setCustomParameters({ prompt: 'select_account' });
                 const result = await signInWithPopup(auth, provider);
                 const user = result.user;
                 if (!user) return;
-
-                googleUserProfile = {
-                    uid: user.uid,
-                    email: user.email || '',
-                    displayName: user.displayName || ''
-                };
-
-                if (isCurrentUserGoogleOwner(state.accounts.me)) {
-                    state.activeRole = 'me';
-                    saveLocalState();
-                    renderGoogleAuthSection();
-                    renderAccountSwitchButtons();
-                    renderMyAccountEditSection();
-                    render();
-                    showToast(`Google 인증 완료: '${state.accounts.me.name}' 계정으로 자동 로그인되었습니다.`);
-                    return;
-                }
-                if (isCurrentUserGoogleOwner(state.accounts.friend)) {
-                    state.activeRole = 'friend';
-                    saveLocalState();
-                    renderGoogleAuthSection();
-                    renderAccountSwitchButtons();
-                    renderMyAccountEditSection();
-                    render();
-                    showToast(`Google 인증 완료: '${state.accounts.friend.name}' 계정으로 자동 로그인되었습니다.`);
-                    return;
-                }
-
-                const targetRole = !isAccountConfigured(state.accounts[state.activeRole])
-                    ? state.activeRole
-                    : (!isAccountConfigured(state.accounts.me) ? 'me' : (!isAccountConfigured(state.accounts.friend) ? 'friend' : state.activeRole));
-
-                const targetAcc = state.accounts[targetRole];
-                if (!isAccountConfigured(targetAcc)) {
-                    const resolvedName = googleUserProfile.displayName
-                        ? googleUserProfile.displayName.slice(0, 12)
-                        : targetAcc.name;
-                    state.accounts[targetRole] = {
-                        ...targetAcc,
-                        name: resolvedName,
-                        googleEmail: googleUserProfile.email,
-                        googleUid: googleUserProfile.uid,
-                        isConfigured: true
-                    };
-                    state.activeRole = targetRole;
-                    await saveSharedState();
-                    renderGoogleAuthSection();
-                    renderAccountSwitchButtons();
-                    renderMyAccountEditSection();
-                    render();
-                    showToast(`Google 계정이 '${resolvedName}' 역할에 연결되었습니다!`);
-                } else {
-                    renderGoogleAuthSection();
-                    renderAccountSwitchButtons();
-                    renderMyAccountEditSection();
-                    showToast('Google 로그인 완료! 연결할 계정을 선택해 암호를 한 번 인증하거나, 현재 계정에 바로 연결할 수 있습니다.');
-                }
+                googleUserProfile = { uid: user.uid, email: user.email || '', displayName: user.displayName || '' };
+                assignGoogleUserRole(user);
+                saveSharedState();
+                openAccountModal();
+                render();
+                showToast(`Google 로그인 완료 (${user.email})`);
             } catch (err) {
-                console.error('Google Sign-In Error:', err);
-                if (err.code === 'auth/unauthorized-domain') {
-                    showToast('Firebase 콘솔 > Authentication > Settings > 승인된 도메인에 현재 깃허브 주소를 추가해주세요.');
-                } else if (err.code === 'auth/operation-not-allowed') {
-                    showToast('Firebase 콘솔 > Authentication > Sign-in method에서 Google 로그인을 활성화해주세요.');
-                } else if (err.code !== 'auth/popup-closed-by-user') {
-                    showToast('Google 로그인에 실패했습니다. 설정을 확인해주세요.');
-                }
+                showToast('Google 로그인에 실패했습니다.');
             }
         }
 
@@ -2376,32 +1756,52 @@
             try {
                 await signOut(auth);
                 googleUserProfile = null;
+                state.activeRole = 'me';
                 await signInAnonymously(auth);
-                renderGoogleAuthSection();
-                renderAccountSwitchButtons();
-                renderMyAccountEditSection();
+                openAccountModal();
                 render();
                 showToast('Google 로그아웃 되었습니다.');
-            } catch (e) {
-                console.warn('Google sign out error:', e);
-            }
+            } catch (e) {}
+        }
+
+        function updateSimpleDisplayNames() {
+            const meVal = document.getElementById('simple-me-name').value.trim() || '나';
+            const friendVal = document.getElementById('simple-friend-name').value.trim() || '현선';
+            const oldMe = state.accounts.me.name;
+            const oldFriend = state.accounts.friend.name;
+
+            state.accounts.me.name = meVal;
+            state.accounts.friend.name = friendVal;
+
+            state.expenses.forEach(item => {
+                if (item.authorRole === 'me' || item.authorName === oldMe) item.authorName = meVal;
+                if (item.authorRole === 'friend' || item.authorName === oldFriend) item.authorName = friendVal;
+            });
+            state.repayments.forEach(item => {
+                if (item.authorRole === 'me' || item.authorName === oldMe) item.authorName = meVal;
+                if (item.authorRole === 'friend' || item.authorName === oldFriend) item.authorName = friendVal;
+            });
+
+            saveSharedState();
+            render();
+            showToast('표시 이름이 저장되었습니다.');
         }
 
         function renderGoogleAuthSection() {
             const badgeEl = document.getElementById('google-auth-status-badge');
             const infoEl = document.getElementById('google-signed-in-info');
             const btnEl = document.getElementById('google-signin-btn');
-            const nameEl = document.getElementById('google-user-name');
-            const emailEl = document.getElementById('google-user-email');
-
+            const meInput = document.getElementById('simple-me-name');
+            const friendInput = document.getElementById('simple-friend-name');
+            if (meInput) meInput.value = state.accounts.me?.name || '나';
+            if (friendInput) friendInput.value = state.accounts.friend?.name || '현선';
             if (!badgeEl || !infoEl || !btnEl) return;
-
             if (googleUserProfile) {
-                badgeEl.textContent = 'Google 연결됨';
+                badgeEl.textContent = '자동 로그인 유지중';
                 badgeEl.className = 'text-[10px] font-extrabold text-emerald-600';
                 infoEl.classList.remove('hidden');
-                nameEl.textContent = googleUserProfile.displayName || 'Google 사용자';
-                emailEl.textContent = googleUserProfile.email || '';
+                document.getElementById('google-user-name').textContent = googleUserProfile.displayName || 'Google 사용자';
+                document.getElementById('google-user-email').textContent = googleUserProfile.email || '';
                 btnEl.classList.add('hidden');
             } else {
                 badgeEl.textContent = '미연결';
@@ -2411,32 +1811,8 @@
             }
         }
 
-        // ==========================================
-        // 로컬 저장소 + Firebase 실시간 동기화
-        // ==========================================
         function saveLocalState() {
-            try {
-                const payload = {
-                    activeRole: state.activeRole,
-                    tripTitle: state.tripTitle,
-                    baseCurrency: state.baseCurrency,
-                    accounts: state.accounts,
-                    categories: state.categories,
-                    bankAccount: state.bankAccount,
-                    exchangeRate: state.exchangeRate,
-                    currencyRates: state.currencyRates,
-                    cardFeePercent: state.cardFeePercent,
-                    liveRateUpdatedAt: state.liveRateUpdatedAt,
-                    expenses: state.expenses,
-                    repayments: state.repayments,
-                    systemNotifications: state.systemNotifications,
-                    notificationsEnabled: state.notificationsEnabled,
-                    seenNotificationIds: state.seenNotificationIds
-                };
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {
-                console.warn('Local storage save warning:', e);
-            }
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
         function loadLocalState() {
@@ -2444,34 +1820,8 @@
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
-                if (parsed.activeRole) state.activeRole = parsed.activeRole;
-                if (parsed.tripTitle) state.tripTitle = parsed.tripTitle;
-                if (parsed.baseCurrency) state.baseCurrency = parsed.baseCurrency;
-                if (parsed.accounts) state.accounts = parsed.accounts;
-                if (Array.isArray(parsed.categories) && parsed.categories.length > 0) state.categories = parsed.categories;
-                if (parsed.bankAccount) state.bankAccount = parsed.bankAccount;
-                if (typeof parsed.exchangeRate === 'number') state.exchangeRate = parsed.exchangeRate;
-                if (parsed.currencyRates) state.currencyRates = { ...state.currencyRates, ...parsed.currencyRates };
-                if (typeof parsed.cardFeePercent === 'number') state.cardFeePercent = parsed.cardFeePercent;
-                if (parsed.liveRateUpdatedAt) state.liveRateUpdatedAt = parsed.liveRateUpdatedAt;
-                if (typeof parsed.notificationsEnabled === 'boolean') state.notificationsEnabled = parsed.notificationsEnabled;
-                if (Array.isArray(parsed.seenNotificationIds)) state.seenNotificationIds = parsed.seenNotificationIds;
-                if (Array.isArray(parsed.systemNotifications)) state.systemNotifications = parsed.systemNotifications;
-                if (Array.isArray(parsed.expenses)) {
-                    state.expenses = parsed.expenses.map(item => ({
-                        ...item,
-                        images: normalizeImagesArray(item)
-                    }));
-                }
-                if (Array.isArray(parsed.repayments)) {
-                    state.repayments = parsed.repayments.map(item => ({
-                        ...item,
-                        images: normalizeImagesArray(item)
-                    }));
-                }
-            } catch (e) {
-                console.warn('Local storage load warning:', e);
-            }
+                state = { ...state, ...parsed };
+            } catch (e) {}
         }
 
         async function uploadImagesToCloudChunks(items) {
@@ -2507,14 +1857,9 @@
                     if (typeof entry === 'string' && entry.startsWith('cloud_img:') && db) {
                         const chunkId = entry.replace('cloud_img:', '');
                         try {
-                            const chunkRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_images', chunkId);
-                            const snap = await getDoc(chunkRef);
-                            if (snap.exists() && snap.data().data) {
-                                resolvedImgs.push(snap.data().data);
-                            }
-                        } catch (e) {
-                            console.warn('Failed to fetch cloud image chunk:', chunkId, e);
-                        }
+                            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'trip_images', chunkId));
+                            if (snap.exists() && snap.data().data) resolvedImgs.push(snap.data().data);
+                        } catch (e) {}
                     } else {
                         resolvedImgs.push(entry);
                     }
@@ -2530,7 +1875,6 @@
             try {
                 const cloudExpenses = await uploadImagesToCloudChunks(state.expenses);
                 const cloudRepayments = await uploadImagesToCloudChunks(state.repayments);
-
                 await setDoc(sharedDocRef, {
                     tripTitle: state.tripTitle,
                     baseCurrency: state.baseCurrency,
@@ -2545,50 +1889,36 @@
                     systemNotifications: state.systemNotifications || [],
                     updatedAt: Date.now()
                 }, { merge: true });
-            } catch (e) {
-                console.error('Firebase save error:', e);
-            }
+            } catch (e) {}
         }
 
         async function initFirebaseSync() {
             loadLocalState();
             renderCategorySelectOptions();
-            checkThirtyDaysElapsedNotification();
             render();
-            if (state.baseCurrency !== 'KRW') {
-                fetchLiveExchangeRate(false, state.baseCurrency);
-            }
+            if (state.baseCurrency !== 'KRW') fetchLiveExchangeRate(false, state.baseCurrency);
+            if (!activeFirebaseConfig) return;
 
-            if (!activeFirebaseConfig) {
-                return;
-            }
             try {
                 const app = initializeApp(activeFirebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else if (!auth.currentUser) {
-                    await signInAnonymously(auth);
-                }
+                await setPersistence(auth, browserLocalPersistence);
 
                 onAuthStateChanged(auth, async (user) => {
-                    if (!user) return;
+                    if (!user) {
+                        await signInAnonymously(auth);
+                        return;
+                    }
                     currentUserUid = user.uid;
-
                     if (!user.isAnonymous && user.email) {
-                        googleUserProfile = {
-                            uid: user.uid,
-                            email: user.email,
-                            displayName: user.displayName || ''
-                        };
+                        googleUserProfile = { uid: user.uid, email: user.email, displayName: user.displayName || '' };
+                        assignGoogleUserRole(user);
                     } else {
                         googleUserProfile = null;
                     }
 
                     sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_ledger', 'main');
-
                     onSnapshot(sharedDocRef, async (snap) => {
                         isCloudConnected = true;
                         if (snap.exists()) {
@@ -2596,11 +1926,8 @@
                             const data = snap.data();
                             if (data.tripTitle) state.tripTitle = data.tripTitle;
                             if (data.baseCurrency) state.baseCurrency = data.baseCurrency;
-                            if (data.accounts) {
-                                state.accounts = data.accounts;
-                                if (isCurrentUserGoogleOwner(state.accounts.me)) state.activeRole = 'me';
-                                else if (isCurrentUserGoogleOwner(state.accounts.friend)) state.activeRole = 'friend';
-                            }
+                            if (data.accounts) state.accounts = data.accounts;
+                            if (googleUserProfile && auth?.currentUser) assignGoogleUserRole(auth.currentUser);
                             if (Array.isArray(data.categories) && data.categories.length > 0) {
                                 state.categories = data.categories;
                                 renderCategorySelectOptions();
@@ -2609,17 +1936,10 @@
                             if (typeof data.exchangeRate === 'number') state.exchangeRate = data.exchangeRate;
                             if (data.currencyRates) state.currencyRates = { ...state.currencyRates, ...data.currencyRates };
                             if (typeof data.cardFeePercent === 'number') state.cardFeePercent = data.cardFeePercent;
-                            if (Array.isArray(data.systemNotifications)) {
-                                state.systemNotifications = data.systemNotifications;
-                            }
+                            if (Array.isArray(data.systemNotifications)) state.systemNotifications = data.systemNotifications;
 
-                            const rawExpenses = Array.isArray(data.expenses) ? data.expenses : [];
-                            const rawRepayments = Array.isArray(data.repayments) ? data.repayments : [];
-
-                            state.expenses = await hydrateItemsWithImageChunks(rawExpenses);
-                            state.repayments = await hydrateItemsWithImageChunks(rawRepayments);
-
-                            checkThirtyDaysElapsedNotification();
+                            state.expenses = await hydrateItemsWithImageChunks(data.expenses || []);
+                            state.repayments = await hydrateItemsWithImageChunks(data.repayments || []);
                             processIncomingNotifications();
                             saveLocalState();
                             render();
@@ -2627,24 +1947,18 @@
                             await saveSharedState();
                             render();
                         }
-                    }, (err) => {
-                        console.error('Firestore sync error:', err);
                     });
                 });
-            } catch (e) {
-                console.error('Firebase init failed:', e);
-            }
+            } catch (e) {}
         }
 
         function calculateSummary() {
             const totalReceivable = state.expenses.reduce((sum, item) => sum + Number(item.krwAmount || 0), 0);
             const totalRepaid = state.repayments.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-            const remainingBalance = totalReceivable - totalRepaid;
-
             return {
                 totalReceivable,
                 totalRepaid,
-                remainingBalance,
+                remainingBalance: totalReceivable - totalRepaid,
                 expenseCount: state.expenses.length,
                 repaymentCount: state.repayments.length
             };
@@ -2652,92 +1966,45 @@
 
         function switchTab(tabName) {
             state.currentTab = tabName;
-            const isFriend = state.activeRole === 'friend';
-            const activeTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
-
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('text-blue-600', 'text-emerald-600', 'font-semibold');
+                btn.classList.remove('text-blue-600', 'font-semibold');
                 if (btn.dataset.tab === tabName) {
                     btn.classList.remove('text-slate-400', 'font-medium');
-                    btn.classList.add(activeTextClass, 'font-semibold');
+                    btn.classList.add('text-blue-600', 'font-semibold');
                 } else {
                     btn.classList.add('text-slate-400', 'font-medium');
                 }
             });
-
-            const fab = document.getElementById('fab-container');
-            const repayFab = document.getElementById('repay-fab-container');
-            if (tabName === 'home') {
-                fab.classList.remove('hidden');
-                repayFab.classList.add('hidden');
-            } else if (tabName === 'settlement') {
-                fab.classList.add('hidden');
-                repayFab.classList.remove('hidden');
-            } else {
-                fab.classList.add('hidden');
-                repayFab.classList.add('hidden');
-            }
+            document.getElementById('fab-container').classList.toggle('hidden', tabName !== 'home');
+            document.getElementById('repay-fab-container').classList.toggle('hidden', tabName !== 'settlement');
             render();
         }
 
         function renderHeaderStatus() {
             const activeAcc = getActiveAccount();
-            const ownerName = state.accounts.me?.name || '나';
             const friendName = getFriendName();
-            const isFriend = state.activeRole === 'friend';
-            const configured = isAccountConfigured(activeAcc);
             const curInfo = getCurrencyInfo(state.baseCurrency);
-
-            // 계정 역할별 상단 버튼 컬러 테마 전환 (로고 박스는 검정색 통일)
-            const logoBox = document.getElementById('header-logo-box');
-            if (logoBox) {
-                logoBox.className = 'w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0 transition-colors';
-            }
-
-            const accountBtn = document.getElementById('active-account-btn');
-            if (accountBtn) {
-                accountBtn.className = isFriend
-                    ? 'flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-emerald-200/80 whitespace-nowrap'
-                    : 'flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-blue-200/70 whitespace-nowrap';
-            }
-
-            const fabBtn = document.getElementById('fab-expense-btn');
-            const fabLabel = document.getElementById('fab-expense-label');
-            if (fabBtn && fabLabel) {
-                fabBtn.className = isFriend
-                    ? 'pointer-events-auto flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-600/30 font-semibold text-xs transition-all'
-                    : 'pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all';
-                fabLabel.textContent = isFriend ? '정산 내역 등록' : '받을 돈 등록';
-            }
-
-            const activeTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('text-blue-600', 'text-emerald-600');
-                if (btn.dataset.tab === state.currentTab) {
-                    btn.classList.add(activeTextClass);
-                }
-            });
 
             const subtitleEl = document.getElementById('header-trip-subtitle');
             if (subtitleEl) {
-                const partnerText = isFriend
-                    ? `정산 상대: <strong class="text-slate-700 font-bold">${ownerName}</strong>`
-                    : `친구: <strong id="header-friend-name" class="text-slate-700 font-bold">${friendName}</strong>`;
-                subtitleEl.innerHTML = `${curInfo.flag} ${state.tripTitle || '일상 정산'} (${partnerText})`;
+                subtitleEl.innerHTML = `${curInfo.flag} ${state.tripTitle || '상하이 정산'} (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">${friendName}</strong>)`;
             }
-            document.getElementById('active-account-badge').textContent = configured
-                ? `${activeAcc.name} 접속중`
-                : `${activeAcc.name} · 미설정`;
-            
+
+            const activeBtn = document.getElementById('active-account-btn');
+            if (activeBtn) {
+                activeBtn.className = googleUserProfile
+                    ? 'p-1.5 text-blue-600 hover:text-blue-700 flex items-center justify-center transition shrink-0'
+                    : 'p-1.5 text-slate-600 hover:text-blue-600 flex items-center justify-center transition shrink-0';
+            }
+
             const cloudBadge = document.getElementById('cloud-status-badge');
             if (cloudBadge) {
-                if (isCloudConnected) {
-                    cloudBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap shrink-0';
-                    cloudBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>실시간 공유중`;
-                } else {
-                    cloudBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 whitespace-nowrap shrink-0';
-                    cloudBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>로컬 저장`;
-                }
+                cloudBadge.className = isCloudConnected
+                    ? 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 whitespace-nowrap shrink-0'
+                    : 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 whitespace-nowrap shrink-0';
+                cloudBadge.innerHTML = isCloudConnected
+                    ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>실시간 공유중`
+                    : `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>로컬 저장`;
             }
 
             const notifBtn = document.getElementById('header-notif-btn');
@@ -2746,19 +2013,16 @@
             if (notifBtn && notifIcon && notifDot) {
                 const unread = getUnreadNotifications();
                 if (unread.length > 0 && state.notificationsEnabled) {
-                    notifBtn.className = 'relative w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-600 ring-1 ring-amber-300 flex items-center justify-center transition shrink-0';
+                    notifBtn.className = 'relative p-1.5 text-amber-500 hover:text-amber-600 flex items-center justify-center transition shrink-0';
                     notifIcon.setAttribute('fill', 'currentColor');
                     notifDot.classList.remove('hidden');
                 } else {
-                    notifBtn.className = 'relative w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0';
+                    notifBtn.className = 'relative p-1.5 text-slate-600 hover:text-slate-900 flex items-center justify-center transition shrink-0';
                     notifIcon.setAttribute('fill', 'none');
                     notifDot.classList.add('hidden');
                 }
             }
-            
-            document.querySelectorAll('.friend-name-label').forEach(el => {
-                el.textContent = friendName;
-            });
+            document.querySelectorAll('.friend-name-label').forEach(el => { el.textContent = friendName; });
         }
 
         function renderThumbnailsStrip(images, title, subtitle) {
@@ -2785,9 +2049,7 @@
             renderHeaderStatus();
             const main = document.getElementById('main-content');
             const summary = calculateSummary();
-            const ownerName = state.accounts.me?.name || '나';
             const friendName = getFriendName();
-            const isFriend = state.activeRole === 'friend';
             const isForeignMode = state.baseCurrency !== 'KRW';
             const effectiveRate = getEffectiveRate();
 
@@ -2796,28 +2058,6 @@
                 const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
                 const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
                 const latestUnread = unreadNotifs[0] || null;
-
-                // 계정별 메인 카드 테마 & 문구 분기
-                const cardGradient = isSettled
-                    ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 shadow-emerald-900/15'
-                    : (isFriend
-                        ? 'bg-gradient-to-br from-emerald-600 via-green-600 to-teal-800 shadow-emerald-900/20'
-                        : 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 shadow-blue-900/15');
-
-                const topPillText = isSettled
-                    ? '🎉 정산 완료'
-                    : (isFriend ? '💸 미정산 갚을 돈' : '💰 미정산 받을 돈');
-
-                const balanceSubtitleText = isSettled
-                    ? (isFriend ? `${ownerName}님에게 갚을 돈을 모두 정산했습니다` : `${friendName}님에게 받을 돈을 모두 정산받았습니다`)
-                    : (isFriend ? `${friendName}님이 앞으로 갚을 잔액` : `${friendName}님에게 앞으로 받을 잔액`);
-
-                const leftStatLabel = isFriend ? '총 청구된 금액 (갚을 돈 합계)' : '총 청구 금액 (받을 돈 합계)';
-                const rightStatLabel = isFriend ? '내가 상환한 금액' : '상환 받은 금액';
-                const progressColorClass = isFriend ? 'bg-emerald-600' : 'bg-blue-600';
-                const progressTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
-                const recentSectionTitle = isFriend ? '최근 등록된 정산 내역' : '최근 등록한 받을 돈';
-                const amountAccentClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
 
                 main.innerHTML = `
                     ${latestUnread ? `
@@ -2837,15 +2077,14 @@
                         </div>
                     ` : ''}
 
-                    <!-- 미정산 잔액 메인 카드 -->
-                    <div class="rounded-3xl p-5 text-white shadow-xl ${cardGradient}">
+                    <div class="rounded-3xl p-5 text-white shadow-xl ${isSettled ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 shadow-emerald-900/15' : 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 shadow-blue-900/15'}">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-xs">
-                                ${topPillText}
+                                ${isSettled ? '🎉 정산 완료' : '💰 미정산 받을 돈'}
                             </span>
                             ${isForeignMode ? `
                                 <button type="button" onclick="openTripSettingsModal()" class="text-[11px] text-white/90 hover:text-white font-medium truncate">
-                                    1 ${state.baseCurrency} = ${effectiveRate}원${state.cardFeePercent > 0 ? ` (수수료 ${state.cardFeePercent}%)` : ''}
+                                    1 ${state.baseCurrency} = ${effectiveRate}원
                                 </button>
                             ` : `
                                 <button type="button" onclick="openTripSettingsModal()" class="text-[11px] text-white/85 hover:text-white font-semibold bg-white/10 px-2.5 py-0.5 rounded-full">
@@ -2856,8 +2095,8 @@
                         
                         <div class="mt-4">
                             <div class="flex items-center gap-1.5">
-                                <p class="text-xs text-white/90 font-medium">
-                                    ${balanceSubtitleText}
+                                <p class="text-xs text-blue-100 font-medium">
+                                    ${isSettled ? `${friendName}님에게 받을 돈을 모두 정산받았습니다` : `${friendName}님에게 앞으로 받을 잔액`}
                                 </p>
                                 <button onclick="openAccountModal()" title="계정 및 이름 설정" class="w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white/90 transition">
                                     <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
@@ -2870,46 +2109,43 @@
 
                         <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
                             <div>
-                                <p class="text-white/75 text-[11px]">${leftStatLabel}</p>
+                                <p class="text-blue-200 text-[11px]">총 청구 금액 (받을 돈 합계)</p>
                                 <p class="font-bold text-sm mt-0.5">${formatKRW(summary.totalReceivable)}</p>
                             </div>
                             <div>
-                                <p class="text-white/75 text-[11px]">${rightStatLabel}</p>
-                                <p class="font-bold text-sm mt-0.5 ${isFriend ? 'text-lime-200' : 'text-emerald-200'}">${formatKRW(summary.totalRepaid)}</p>
+                                <p class="text-blue-200 text-[11px]">상환 받은 금액</p>
+                                <p class="font-bold text-sm mt-0.5 text-emerald-300">${formatKRW(summary.totalRepaid)}</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 정산 진행률 요약 바 -->
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
                         <div class="flex items-center justify-between text-xs mb-2">
-                            <span class="font-bold text-slate-700">${isFriend ? '상환 진행률' : '정산 진행률'}</span>
-                            <span class="font-extrabold ${progressTextClass}">
+                            <span class="font-bold text-slate-700">정산 진행률</span>
+                            <span class="font-extrabold text-blue-600">
                                 ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}% 완료
                             </span>
                         </div>
                         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full ${progressColorClass} rounded-full transition-all duration-500" style="width: ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}%"></div>
+                            <div class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}%"></div>
                         </div>
                         <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                            <span>${isFriend ? '정산 내역' : '청구 건수'} ${summary.expenseCount}건</span>
+                            <span>청구 건수 ${summary.expenseCount}건</span>
                             <span>상환 횟수 ${summary.repaymentCount}회</span>
                         </div>
                     </div>
 
-                    <!-- 최근 내역 (최근 5건 + 클릭 시 상세보기/수정/삭제) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-1">
-                            <h3 class="font-extrabold text-sm text-slate-800">${recentSectionTitle}</h3>
-                            <button onclick="switchTab('expenses')" class="text-xs font-semibold ${progressTextClass} flex items-center gap-0.5">
+                            <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
+                            <button onclick="switchTab('expenses')" class="text-xs font-semibold text-blue-600 flex items-center gap-0.5">
                                 전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                         <div class="space-y-2.5">
                             ${recentExpenses.length === 0 ? `
                                 <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
-                                    <p class="text-sm font-bold text-slate-500">아직 등록된 정산 내역이 없습니다.</p>
-                                    <p class="text-xs text-slate-400 mt-1">우측 하단 등록 버튼을 눌러 기록해보세요.</p>
+                                    <p class="text-sm font-bold text-slate-500">아직 등록된 받을 돈이 없습니다.</p>
                                 </div>
                             ` : recentExpenses.map(item => {
                                 const meta = getCategoryMeta(item.category);
@@ -2928,14 +2164,14 @@
                                                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                                                             작성: ${authorLabel}
                                                         </span>
-                                                        ${isHalf ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-600'}">더치페이 1/2</span>` : ''}
+                                                        ${isHalf ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
                                                         <span class="text-[10px] text-slate-400">${item.date}</span>
                                                     </div>
                                                     <p class="font-bold text-sm text-slate-800 truncate mt-1">${item.title}</p>
                                                 </div>
                                             </div>
                                             <div class="text-right shrink-0 ml-2">
-                                                <p class="font-extrabold text-sm ${amountAccentClass}">${formatKRW(item.krwAmount)}</p>
+                                                <p class="font-extrabold text-sm text-blue-600">${formatKRW(item.krwAmount)}</p>
                                                 <p class="text-[11px] text-slate-400">
                                                     ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : ''}
                                                     ${isHalf && item.originalTotalAmount ? ` (총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)})` : ''}
@@ -2953,14 +2189,10 @@
                     .filter(item => item.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || (item.memo && item.memo.toLowerCase().includes(state.searchQuery.toLowerCase())))
                     .sort((a, b) => b.date.localeCompare(a.date));
 
-                const addBtnClass = isFriend ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700';
-                const authorBadgeClass = isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700';
-                const priceColorClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
-
                 main.innerHTML = `
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-extrabold text-slate-900">전체 내역 (${filtered.length})</h2>
-                        <button onclick="openExpenseModal()" class="${addBtnClass} text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+                        <button onclick="openExpenseModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
                         </button>
                     </div>
@@ -2971,11 +2203,7 @@
                     </div>
 
                     <div class="space-y-2.5">
-                        ${filtered.length === 0 ? `
-                            <div class="bg-white rounded-2xl p-10 text-center border border-slate-100">
-                                <p class="text-sm font-bold text-slate-500">검색된 내역이 없습니다.</p>
-                            </div>
-                        ` : filtered.map(item => {
+                        ${filtered.map(item => {
                             const meta = getCategoryMeta(item.category);
                             const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
                             const imgs = normalizeImagesArray(item);
@@ -2990,7 +2218,7 @@
                                             </div>
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${authorBadgeClass}">
+                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">
                                                         작성자: ${authorLabel}
                                                     </span>
                                                     ${isHalf ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
@@ -3001,10 +2229,9 @@
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
-                                            <p class="font-extrabold text-base ${priceColorClass}">${formatKRW(item.krwAmount)}</p>
+                                            <p class="font-extrabold text-base text-blue-600">${formatKRW(item.krwAmount)}</p>
                                             <p class="text-[11px] text-slate-400">
-                                                ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : (isFriend ? '원화 정산' : '원화 청구')}
-                                                ${isHalf && item.originalTotalAmount ? `<br><span class="text-[10px] text-indigo-500 font-semibold">(총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)}의 1/2)</span>` : ''}
+                                                ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : '원화 청구'}
                                             </p>
                                         </div>
                                     </div>
@@ -3029,25 +2256,15 @@
                 const hasBank = Boolean(state.bankAccount && state.bankAccount.accountNumber);
                 const isOwnerRole = state.activeRole === 'me';
 
-                const settleHeaderTitle = isFriend ? '내 상환 현황 및 입금 내역' : '정산 현황 및 상환 내역';
-                const bankCardTitle = isFriend ? `${ownerName}님 입금 계좌번호` : '정산 입금 계좌';
-                const remainLabel = isFriend ? '내가 앞으로 갚을 남은 잔액' : '남은 미정산 잔액';
-                const remainDesc = isComplete
-                    ? (isFriend ? `${ownerName}님에게 모든 금액을 상환했습니다.` : `${friendName}님이 모든 금액을 상환했습니다.`)
-                    : (isFriend ? `${friendName}님이 ${ownerName}님에게 앞으로 갚아야 할 남은 금액입니다.` : `${friendName}님이 앞으로 갚아야 할 남은 금액입니다.`);
-                const totalChargeRowLabel = isFriend ? '총 정산 대상 금액 (갚을 돈 누적)' : '총 청구 금액 (받을 돈 누적)';
-                const totalRepaidRowLabel = isFriend ? '내가 상환한 금액 누적' : '상환 받은 금액 누적';
-
                 main.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <h2 class="text-lg font-extrabold text-slate-900">${settleHeaderTitle}</h2>
+                        <h2 class="text-lg font-extrabold text-slate-900">정산 현황 및 상환 내역</h2>
                     </div>
 
-                    <!-- 입금 계좌번호 등록 & 원클릭 복사 카드 -->
                     <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-4 rounded-2xl shadow-md flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">${bankCardTitle}</span>
+                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">정산 입금 계좌</span>
                                 ${isOwnerRole ? `
                                     <button type="button" onclick="openBankModal()" class="text-[10px] font-bold text-blue-300 hover:text-blue-200 underline">
                                         ${hasBank ? '수정' : '등록하기'}
@@ -3058,13 +2275,12 @@
                                 <p class="font-extrabold text-sm mt-1 truncate">
                                     ${state.bankAccount.bankName} ${state.bankAccount.accountNumber}
                                 </p>
-                                ${state.bankAccount.holderName ? `<p class="text-[11px] text-slate-400 mt-0.5">예금주: ${state.bankAccount.holderName}</p>` : ''}
                             ` : `
-                                <p class="text-xs font-semibold text-slate-300 mt-1">${isFriend ? `${ownerName}님이 아직 계좌번호를 등록하지 않았습니다` : '입금받을 계좌번호를 등록해 두세요'}</p>
+                                <p class="text-xs font-semibold text-slate-300 mt-1">입금받을 계좌번호를 등록해 두세요</p>
                             `}
                         </div>
                         ${hasBank ? `
-                            <button type="button" onclick="copyBankAccount()" class="shrink-0 px-3 py-2 rounded-xl ${isFriend ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-blue-600 hover:bg-blue-500'} text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                            <button type="button" onclick="copyBankAccount()" class="shrink-0 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 <span>계좌 복사</span>
                             </button>
@@ -3093,28 +2309,28 @@
 
                     <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">${remainLabel}</span>
-                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-50 text-emerald-600' : (isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-600')}">
+                            <span class="text-xs font-bold text-slate-500">남은 미정산 잔액</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}">
                                 ${isComplete ? '정산 완료됨' : '미정산 잔액 있음'}
                             </span>
                         </div>
 
                         <div>
-                            <p class="text-3xl font-extrabold ${isComplete || isFriend ? 'text-emerald-600' : 'text-blue-600'}">
+                            <p class="text-3xl font-extrabold ${isComplete ? 'text-emerald-600' : 'text-blue-600'}">
                                 ${summary.remainingBalance > 0 ? formatKRW(summary.remainingBalance) : '0원'}
                             </p>
                             <p class="text-xs text-slate-500 mt-1">
-                                ${remainDesc}
+                                ${isComplete ? `${friendName}님이 모든 금액을 상환했습니다.` : `${friendName}님이 앞으로 갚아야 할 남은 금액입니다.`}
                             </p>
                         </div>
 
                         <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-xs">
                             <div class="flex justify-between">
-                                <span class="text-slate-500">${totalChargeRowLabel}</span>
+                                <span class="text-slate-500">총 청구 금액 (받을 돈 누적)</span>
                                 <span class="font-bold text-slate-800">${formatKRW(summary.totalReceivable)}</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-slate-500">${totalRepaidRowLabel}</span>
+                                <span class="text-slate-500">상환 받은 금액 누적</span>
                                 <span class="font-bold text-emerald-600">- ${formatKRW(summary.totalRepaid)}</span>
                             </div>
                         </div>
@@ -3129,11 +2345,7 @@
                     <div>
                         <h3 class="font-extrabold text-sm text-slate-800 mb-2.5 px-1">상환 입금 내역 (${state.repayments.length}건)</h3>
                         <div class="space-y-2.5">
-                            ${state.repayments.length === 0 ? `
-                                <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
-                                    <p class="text-xs font-bold text-slate-400">아직 상환 기록이 없습니다.</p>
-                                </div>
-                            ` : [...state.repayments].sort((a, b) => b.date.localeCompare(a.date)).map(rep => {
+                            ${[...state.repayments].sort((a, b) => b.date.localeCompare(a.date)).map(rep => {
                                 const authorLabel = rep.authorName || (state.accounts[rep.authorRole]?.name) || '나';
                                 const imgs = normalizeImagesArray(rep);
                                 return `
@@ -3189,7 +2401,6 @@
                         </select>
                     </div>
 
-                    <!-- 기준 환율 + 해외결제 카드 수수료율 설정 카드 -->
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs space-y-3.5">
                         <div class="flex items-center justify-between gap-2">
                             <div>
@@ -3209,7 +2420,6 @@
                             <span>실시간 시장 환율 자동 불러오기 (${calcCurrency} → KRW)</span>
                         </button>
 
-                        <!-- 해외결제 카드 수수료율(%) 선택 -->
                         <div class="pt-3 border-t border-slate-100 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-700">해외결제 카드 수수료율 (%)</span>
@@ -3227,17 +2437,9 @@
                                     </button>
                                 `).join('')}
                             </div>
-                            <div class="flex items-center justify-between gap-2 pt-1">
-                                <span class="text-[11px] text-slate-500">직접 수수료율 입력</span>
-                                <div class="flex items-center gap-1">
-                                    <input type="number" step="0.1" min="0" max="20" value="${feeVal}" onchange="updateCardFeePercent(this.value)" class="w-20 p-1.5 rounded-lg border border-slate-200 text-right text-xs font-extrabold text-slate-800 focus:outline-none focus:border-indigo-600">
-                                    <span class="text-xs font-bold text-slate-500">%</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
-                    <!-- 양방향 계산기 카드 -->
                     <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1.5">${calcMeta.flag} ${calcMeta.name} (${calcCurrency})</label>
@@ -3262,17 +2464,6 @@
                                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-400">KRW</span>
                             </div>
                         </div>
-
-                        <div class="pt-2">
-                            <p class="text-[11px] font-bold text-slate-400 mb-2">빠른 금액 확인</p>
-                            <div class="grid grid-cols-4 gap-2">
-                                ${(calcCurrency === 'JPY' || calcCurrency === 'VND' ? [1000, 5000, 10000, 50000] : [10, 50, 100, 500]).map(amt => `
-                                    <button onclick="quickForeign(${amt}, '${calcCurrency}')" class="py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-xs font-extrabold text-slate-700 transition">
-                                        ${calcMeta.symbol}${amt.toLocaleString()}
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
                     </div>
                 `;
             }
@@ -3281,422 +2472,19 @@
         }
 
         // ==========================================
-        // 계정 관리 / 로그인 전환 & 암호 검증 핸들러
+        // 계정 관리 (Google 로그인 전용) 핸들러
         // ==========================================
-        function updateOwnerOnlySectionsVisibility() {
-            const isOwner = state.activeRole === 'me';
-            ['owner-category-section', 'owner-firebase-section', 'owner-backup-section'].forEach(secId => {
-                const el = document.getElementById(secId);
-                if (!el) return;
-                if (isOwner) {
-                    el.classList.remove('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
-            });
-        }
-
-        function openAccountModal(targetSetupRole = null) {
-            hideAccountSubForms();
+        function openAccountModal() {
             renderGoogleAuthSection();
-            renderAccountSwitchButtons();
-            renderMyAccountEditSection();
             renderFirebaseConfigSection();
-            updateOwnerOnlySectionsVisibility();
             document.getElementById('account-modal').classList.remove('hidden');
-
-            if (targetSetupRole && !isAccountConfigured(state.accounts[targetSetupRole])) {
-                showInitialSetupForm(targetSetupRole);
-            }
             lucide.createIcons();
         }
 
-        function hideAccountSubForms() {
-            document.getElementById('initial-setup-form').classList.add('hidden');
-            document.getElementById('account-login-form').classList.add('hidden');
-            document.getElementById('setup-error').classList.add('hidden');
-            document.getElementById('login-error').classList.add('hidden');
-        }
-
-        function renderAccountSwitchButtons() {
-            const grid = document.getElementById('account-switch-grid');
-            grid.innerHTML = ['me', 'friend'].map(role => {
-                const acc = state.accounts[role];
-                const isActive = state.activeRole === role;
-                const configured = isAccountConfigured(acc);
-                const statusText = !configured
-                    ? '미설정 (클릭해 등록)'
-                    : (isActive ? '현재 접속중' : '암호 잠금 (클릭해 전환)');
-                const badgeIcon = !configured ? 'user-plus' : (isActive ? 'check-circle-2' : 'lock');
-
-                return `
-                    <button type="button" onclick="handleAccountCardClick('${role}')" class="p-3 rounded-xl border-2 text-left transition ${isActive ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold ${isActive ? 'text-blue-600' : 'text-slate-400'}">${role === 'me' ? '계정 1 (나)' : '계정 2 (친구)'}</span>
-                            <i data-lucide="${badgeIcon}" class="w-4 h-4 ${isActive ? 'text-blue-600' : (configured ? 'text-slate-500' : 'text-amber-500')}"></i>
-                        </div>
-                        <p class="font-extrabold text-sm text-slate-900 mt-1 truncate">${acc.name}</p>
-                        <p class="text-[10px] font-semibold mt-0.5 ${!configured ? 'text-amber-600' : (isActive ? 'text-blue-600' : 'text-slate-400')}">${statusText}</p>
-                    </button>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        function handleAccountCardClick(role) {
-            const targetAcc = state.accounts[role];
-            const configured = isAccountConfigured(targetAcc);
-
-            if (!configured) {
-                showInitialSetupForm(role);
-                return;
-            }
-
-            if (state.activeRole === role) {
-                hideAccountSubForms();
-                showToast(`이미 '${targetAcc.name}' 계정으로 접속 중입니다.`);
-                return;
-            }
-
-            if (isCurrentUserGoogleOwner(targetAcc)) {
-                state.activeRole = role;
-                hideAccountSubForms();
-                renderAccountSwitchButtons();
-                renderMyAccountEditSection();
-                updateOwnerOnlySectionsVisibility();
-                render();
-                showToast(`Google 본인 인증으로 '${targetAcc.name}' 계정에 즉시 전환되었습니다.`);
-                return;
-            }
-
-            showAccountLoginForm(role);
-        }
-
-        function showInitialSetupForm(role) {
-            hideAccountSubForms();
-            const acc = state.accounts[role];
-            document.getElementById('setup-role').value = role;
-            document.getElementById('setup-form-title').textContent = `${role === 'me' ? '계정 1' : '계정 2'} (${acc.name}) 최초 등록`;
-            document.getElementById('setup-name-input').value = acc.name;
-            document.getElementById('setup-pin-input').value = '';
-            document.getElementById('setup-pin-confirm').value = '';
-            document.getElementById('initial-setup-form').classList.remove('hidden');
-            document.getElementById('setup-pin-input').focus();
-        }
-
-        function handleInitialAccountSetup(e) {
-            e.preventDefault();
-            const role = document.getElementById('setup-role').value;
-            const nameVal = document.getElementById('setup-name-input').value.trim();
-            const pin1 = document.getElementById('setup-pin-input').value.trim();
-            const pin2 = document.getElementById('setup-pin-confirm').value.trim();
-            const errEl = document.getElementById('setup-error');
-
-            if (isAccountConfigured(state.accounts[role])) {
-                errEl.textContent = '이미 암호가 등록된 계정입니다.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (!nameVal || pin1.length < 4) {
-                errEl.textContent = '이름과 4자리 이상의 비밀번호를 입력해주세요.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (pin1 !== pin2) {
-                errEl.textContent = '비밀번호 확인이 일치하지 않습니다.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            state.accounts[role] = {
-                ...state.accounts[role],
-                role,
-                name: nameVal,
-                pin: pin1,
-                isConfigured: true,
-                googleEmail: googleUserProfile ? googleUserProfile.email : null,
-                googleUid: googleUserProfile ? googleUserProfile.uid : null
-            };
-            state.activeRole = role;
-
-            hideAccountSubForms();
-            saveSharedState();
-            renderAccountSwitchButtons();
-            renderMyAccountEditSection();
-            updateOwnerOnlySectionsVisibility();
-            render();
-            showToast(`'${nameVal}' 계정이 암호와 함께 안전하게 등록되었습니다.`);
-        }
-
-        function showAccountLoginForm(role) {
-            hideAccountSubForms();
-            const acc = state.accounts[role];
-            document.getElementById('login-role').value = role;
-            document.getElementById('login-form-title').textContent = `'${acc.name}' 계정 로그인 인증`;
-            document.getElementById('login-form-desc').textContent = `'${acc.name}' 계정의 비밀번호를 입력해야 전환할 수 있습니다.`;
-            document.getElementById('login-pin-input').value = '';
-            document.getElementById('account-login-form').classList.remove('hidden');
-            document.getElementById('login-pin-input').focus();
-        }
-
-        function handleAccountLoginSwitch(e) {
-            e.preventDefault();
-            const role = document.getElementById('login-role').value;
-            const enteredPin = document.getElementById('login-pin-input').value.trim();
-            const targetAcc = state.accounts[role];
-            const errEl = document.getElementById('login-error');
-
-            if (!targetAcc || !targetAcc.pin || enteredPin !== targetAcc.pin) {
-                errEl.classList.remove('hidden');
-                document.getElementById('login-pin-input').focus();
-                return;
-            }
-
-            if (googleUserProfile && !targetAcc.googleUid) {
-                state.accounts[role] = {
-                    ...targetAcc,
-                    googleEmail: googleUserProfile.email,
-                    googleUid: googleUserProfile.uid
-                };
-                saveSharedState();
-            }
-
-            state.activeRole = role;
-            hideAccountSubForms();
-            renderAccountSwitchButtons();
-            renderMyAccountEditSection();
-            updateOwnerOnlySectionsVisibility();
-            render();
-            showToast(`본인 인증 완료: '${targetAcc.name}' 계정으로 전환되었습니다.`);
-        }
-
-        function canBypassCurrentPinWithGoogle(activeAcc) {
-            if (!googleUserProfile || !activeAcc) return false;
-            const otherRole = state.activeRole === 'me' ? 'friend' : 'me';
-            const otherAcc = state.accounts[otherRole];
-            const isLinkedToOther = otherAcc && (
-                (otherAcc.googleUid && otherAcc.googleUid === googleUserProfile.uid) ||
-                (otherAcc.googleEmail && googleUserProfile.email && otherAcc.googleEmail.toLowerCase() === googleUserProfile.email.toLowerCase())
-            );
-            return !isLinkedToOther;
-        }
-
-        function renderMyAccountEditSection() {
-            const activeAcc = getActiveAccount();
-            const configured = isAccountConfigured(activeAcc);
-            const unconfNotice = document.getElementById('my-edit-unconfigured-notice');
-            const editForm = document.getElementById('my-edit-form');
-            const statusPill = document.getElementById('my-edit-status-pill');
-            const googleBypassNotice = document.getElementById('google-bypass-notice');
-            const currentPinGroup = document.getElementById('edit-current-pin-group');
-            const currentPinInput = document.getElementById('edit-current-pin');
-
-            document.getElementById('my-edit-header').textContent = `'${activeAcc.name}' 내 정보 수정`;
-            document.getElementById('edit-my-error').classList.add('hidden');
-
-            if (!configured) {
-                statusPill.textContent = '미등록 계정';
-                statusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600';
-                unconfNotice.classList.remove('hidden');
-                editForm.classList.add('hidden');
-            } else {
-                const canBypass = canBypassCurrentPinWithGoogle(activeAcc);
-                statusPill.textContent = canBypass ? 'Google 인증됨' : '암호 보호중';
-                statusPill.className = canBypass
-                    ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600'
-                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
-                unconfNotice.classList.add('hidden');
-                editForm.classList.remove('hidden');
-
-                if (canBypass) {
-                    googleBypassNotice.classList.remove('hidden');
-                    currentPinGroup.classList.add('hidden');
-                    currentPinInput.required = false;
-                } else {
-                    googleBypassNotice.classList.add('hidden');
-                    currentPinGroup.classList.remove('hidden');
-                    currentPinInput.required = true;
-                }
-
-                currentPinInput.value = '';
-                document.getElementById('edit-new-name').value = activeAcc.name;
-                document.getElementById('edit-new-pin').value = '';
-            }
-            lucide.createIcons();
-        }
-
-        function saveMyAccountSettings(e) {
-            e.preventDefault();
-            const activeAcc = getActiveAccount();
-            const currentPin = document.getElementById('edit-current-pin').value.trim();
-            const newName = document.getElementById('edit-new-name').value.trim();
-            const newPin = document.getElementById('edit-new-pin').value.trim();
-            const errEl = document.getElementById('edit-my-error');
-
-            if (!isAccountConfigured(activeAcc)) return;
-
-            const canBypass = canBypassCurrentPinWithGoogle(activeAcc);
-
-            if (!canBypass && currentPin !== activeAcc.pin) {
-                errEl.textContent = '현재 비밀번호가 일치하지 않아 수정할 수 없습니다. (또는 상단 Google 계정으로 로그인하면 비번 없이 변경 가능합니다)';
-                errEl.classList.remove('hidden');
-                document.getElementById('edit-current-pin').focus();
-                return;
-            }
-            if (!newName) {
-                errEl.textContent = '변경할 이름을 입력해주세요.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (newPin && newPin.length < 4) {
-                errEl.textContent = '새 비밀번호는 4자리 이상으로 입력해주세요.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            const role = state.activeRole;
-            const oldName = activeAcc.name;
-            state.accounts[role] = {
-                ...activeAcc,
-                name: newName,
-                pin: newPin || activeAcc.pin,
-                googleEmail: canBypass && googleUserProfile ? googleUserProfile.email : activeAcc.googleEmail,
-                googleUid: canBypass && googleUserProfile ? googleUserProfile.uid : activeAcc.googleUid,
-                isConfigured: true
-            };
-
-            state.expenses.forEach(item => {
-                if (item.authorRole === role || item.authorName === oldName) {
-                    item.authorRole = role;
-                    item.authorName = newName;
-                }
-            });
-            state.repayments.forEach(item => {
-                if (item.authorRole === role || item.authorName === oldName) {
-                    item.authorRole = role;
-                    item.authorName = newName;
-                }
-            });
-
-            saveSharedState();
-            closeModal('account-modal');
-            render();
-            showToast(`본인 확인 완료: '${newName}' 계정 정보가 안전하게 수정되었습니다.`);
-        }
-
-        function openPinVerifyModal(actionType, targetId, authorRole, authorName) {
-            pendingSecurityAction = { type: actionType, id: targetId, authorRole: authorRole || 'me' };
-            const targetAccount = state.accounts[pendingSecurityAction.authorRole] || state.accounts.me;
-            const resolvedAuthorName = authorName || targetAccount.name || '작성자';
-
-            if (isCurrentUserGoogleOwner(targetAccount)) {
-                pendingSecurityAction = null;
-                if (actionType === 'delete-expense') {
-                    state.expenses = state.expenses.filter(item => item.id !== targetId);
-                    closeModal('expense-modal');
-                    saveSharedState();
-                    showToast(`Google 본인 확인 완료: '${resolvedAuthorName}'님의 내역이 삭제되었습니다.`);
-                    render();
-                } else if (actionType === 'edit-expense') {
-                    executeEditExpense(targetId);
-                } else if (actionType === 'delete-repayment') {
-                    state.repayments = state.repayments.filter(item => item.id !== targetId);
-                    saveSharedState();
-                    showToast(`Google 본인 확인 완료: 상환 기록이 삭제되었습니다.`);
-                    render();
-                } else if (actionType === 'reset-ledger') {
-                    state.expenses = [];
-                    state.repayments = [];
-                    closeModal('account-modal');
-                    saveSharedState();
-                    showToast('Google 본인 확인 완료: 새 정산을 위해 모든 내역이 초기화되었습니다.');
-                    render();
-                }
-                return;
-            }
-
-            if (!isAccountConfigured(targetAccount)) {
-                showToast(`작성자('${resolvedAuthorName}') 계정이 아직 설정되지 않았습니다. Google 로그인 또는 비밀번호를 등록해주세요.`);
-                openAccountModal(pendingSecurityAction.authorRole);
-                return;
-            }
-
-            const titleEl = document.getElementById('pin-modal-title');
-            const descEl = document.getElementById('pin-modal-desc');
-            const submitBtn = document.getElementById('pin-verify-submit-btn');
-
-            if (actionType === 'edit-expense') {
-                titleEl.textContent = '작성자 암호 확인 (수정)';
-                descEl.innerHTML = `이 내역의 작성자 <strong class="text-slate-900">[${resolvedAuthorName}]</strong>님의 비밀번호를 입력해야 수정할 수 있습니다.`;
-                submitBtn.textContent = '암호 확인 후 수정';
-                submitBtn.className = 'py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-xs shadow-sm';
-            } else if (actionType === 'reset-ledger') {
-                titleEl.textContent = '새 정산 초기화 확인';
-                descEl.innerHTML = `모든 받을 돈 및 상환 기록을 비우려면 <strong class="text-slate-900">[${resolvedAuthorName}]</strong>님의 비밀번호를 입력하세요.`;
-                submitBtn.textContent = '확인 후 전체 초기화';
-                submitBtn.className = 'py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-sm';
-            } else {
-                titleEl.textContent = '작성자 암호 확인 (삭제)';
-                descEl.innerHTML = `이 내역의 작성자 <strong class="text-slate-900">[${resolvedAuthorName}]</strong>님의 비밀번호를 입력해야 삭제할 수 있습니다.`;
-                submitBtn.textContent = '암호 확인 후 삭제';
-                submitBtn.className = 'py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-sm';
-            }
-
-            document.getElementById('pin-verify-input').value = '';
-            document.getElementById('pin-verify-error').classList.add('hidden');
-            document.getElementById('pin-verify-modal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('pin-verify-input').focus(), 100);
-            lucide.createIcons();
-        }
-
-        function submitPinVerification(e) {
-            e.preventDefault();
-            if (!pendingSecurityAction) return;
-
-            const enteredPin = document.getElementById('pin-verify-input').value.trim();
-            const targetAccount = state.accounts[pendingSecurityAction.authorRole] || state.accounts.me;
-
-            if (!targetAccount || !targetAccount.pin || enteredPin !== targetAccount.pin) {
-                document.getElementById('pin-verify-error').classList.remove('hidden');
-                document.getElementById('pin-verify-input').focus();
-                return;
-            }
-
-            const { type, id } = pendingSecurityAction;
-            pendingSecurityAction = null;
-            closeModal('pin-verify-modal');
-
-            if (type === 'delete-expense') {
-                state.expenses = state.expenses.filter(item => item.id !== id);
-                closeModal('expense-modal');
-                saveSharedState();
-                showToast(`작성자(${targetAccount.name}) 확인 완료: 내역이 삭제되었습니다.`);
-                render();
-            } else if (type === 'edit-expense') {
-                executeEditExpense(id);
-            } else if (type === 'delete-repayment') {
-                state.repayments = state.repayments.filter(item => item.id !== id);
-                saveSharedState();
-                showToast(`작성자(${targetAccount.name}) 확인 완료: 상환 기록이 삭제되었습니다.`);
-                render();
-            } else if (type === 'reset-ledger') {
-                state.expenses = [];
-                state.repayments = [];
-                closeModal('account-modal');
-                saveSharedState();
-                showToast('본인 확인 완료: 새 정산을 시작할 수 있도록 내역이 초기화되었습니다.');
-                render();
-            }
-        }
-
-        // ==========================================
-        // 지출(받을 돈) & 상환 모달 로직
-        // ==========================================
         function ensureActiveAccountConfigured() {
-            const activeAcc = getActiveAccount();
-            if (!isAccountConfigured(activeAcc)) {
-                showToast(`먼저 '${activeAcc.name}' 계정을 Google 로그인하거나 비밀번호를 설정해주세요.`);
-                openAccountModal(state.activeRole);
+            if (!googleUserProfile) {
+                showToast('먼저 Google 계정으로 로그인해주세요.');
+                openAccountModal();
                 return false;
             }
             return true;
@@ -3706,53 +2494,34 @@
             document.getElementById('exp-split-mode').value = mode;
             const btnFull = document.getElementById('split-btn-full');
             const btnHalf = document.getElementById('split-btn-half');
-            const labelEl = document.getElementById('exp-amount-label');
             const summaryEl = document.getElementById('dutch-pay-summary');
 
             if (mode === 'half') {
                 btnHalf.className = 'py-2 px-2.5 rounded-lg text-xs font-extrabold bg-white text-indigo-600 shadow-2xs transition';
                 btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
-                labelEl.innerHTML = '총 결제 금액 입력 (자동 1/2 계산) <span class="text-rose-500">*</span>';
                 summaryEl.classList.remove('hidden');
             } else {
                 btnFull.className = 'py-2 px-2.5 rounded-lg text-xs font-extrabold bg-white text-blue-600 shadow-2xs transition';
                 btnHalf.className = 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
-                labelEl.innerHTML = '청구할 금액 입력 <span class="text-rose-500">*</span>';
                 summaryEl.classList.add('hidden');
             }
             updateExpensePreview();
         }
 
-        function handleExpenseCurrencyChange() {
-            const currency = document.getElementById('exp-currency').value;
-            if (currency !== 'KRW' && !state.currencyRates?.[currency]) {
-                fetchLiveExchangeRate(false, currency);
-            }
-            updateExpensePreview();
-        }
+        function handleExpenseCurrencyChange() { updateExpensePreview(); }
 
         function openExpenseModal() {
             if (!ensureActiveAccountConfigured()) return;
             const activeAcc = getActiveAccount();
-            const isFriend = state.activeRole === 'friend';
             const defaultCur = state.baseCurrency || 'KRW';
             const defaultCat = (state.categories && state.categories[0]?.name) || '식비';
             renderCategorySelectOptions(defaultCat);
 
-            document.getElementById('expense-modal-title').textContent = isFriend ? '정산 내역 등록' : '받을 돈 등록';
+            document.getElementById('expense-modal-title').textContent = '받을 돈 등록';
             document.getElementById('expense-modal-author').textContent = activeAcc.name;
-            document.getElementById('expense-modal-author').className = isFriend ? 'text-emerald-600' : 'text-blue-600';
-            document.getElementById('exp-krw-preview-label').textContent = isFriend ? '최종 반영될 정산 금액' : '친구에게 최종 청구할 금액';
-            const saveBtn = document.getElementById('btn-save-expense');
-            saveBtn.textContent = isFriend ? '정산 내역 저장하기' : '받을 돈 저장하기';
-            saveBtn.className = isFriend
-                ? 'flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition'
-                : 'flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition';
-
             document.getElementById('exp-id').value = '';
             document.getElementById('exp-currency').value = defaultCur;
             document.getElementById('exp-amount').value = '';
-            document.getElementById('exp-amount').placeholder = defaultCur === 'KRW' ? '금액 입력 (예: 15000)' : '금액 입력 (예: 150)';
             document.getElementById('exp-title').value = '';
             document.getElementById('exp-category').value = defaultCat;
             const today = getTodayString();
@@ -3761,47 +2530,38 @@
             document.getElementById('exp-memo').value = '';
             document.getElementById('btn-delete-expense').classList.add('hidden');
             setSplitMode('full');
-            
             tempExpImages = [];
             renderMultiImagePreviews('exp');
             updateExpensePreview();
-            
             document.getElementById('expense-modal').classList.remove('hidden');
             lucide.createIcons();
         }
 
         function requestEditExpense(id) {
-            const item = state.expenses.find(e => e.id === id);
-            if (!item) return;
-            openPinVerifyModal('edit-expense', id, item.authorRole || 'me', item.authorName);
+            if (!ensureActiveAccountConfigured()) return;
+            executeEditExpense(id);
         }
 
         function executeEditExpense(id) {
             const item = state.expenses.find(e => e.id === id);
             if (!item) return;
-
             const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
             renderCategorySelectOptions(item.category);
-
             document.getElementById('expense-modal-title').textContent = '받을 돈 내역 수정';
             document.getElementById('expense-modal-author').textContent = authorLabel;
             document.getElementById('exp-id').value = item.id;
             document.getElementById('exp-currency').value = item.currency || 'KRW';
             const mode = item.splitMode || 'full';
             setSplitMode(mode);
-            document.getElementById('exp-amount').value = mode === 'half' && item.originalTotalAmount
-                ? item.originalTotalAmount
-                : item.originalAmount;
+            document.getElementById('exp-amount').value = mode === 'half' && item.originalTotalAmount ? item.originalTotalAmount : item.originalAmount;
             document.getElementById('exp-title').value = item.title;
             document.getElementById('exp-category').value = item.category;
             document.getElementById('exp-date').value = item.date;
             document.getElementById('exp-date-display').textContent = formatKoreanDateDisplay(item.date);
             document.getElementById('exp-memo').value = item.memo || '';
             document.getElementById('btn-delete-expense').classList.remove('hidden');
-
             tempExpImages = [...normalizeImagesArray(item)];
             renderMultiImagePreviews('exp');
-
             updateExpensePreview();
             document.getElementById('expense-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -3813,34 +2573,17 @@
             const splitMode = document.getElementById('exp-split-mode').value;
             const factor = splitMode === 'half' ? 0.5 : 1;
             const effectiveRate = getEffectiveRateForCurrency(currency);
-            const baseRate = getBaseRateForCurrency(currency);
-            const feePercent = Number(state.cardFeePercent) || 0;
 
             const rateBadge = document.getElementById('modal-rate-badge');
-            if (currency === 'KRW') {
-                rateBadge.classList.add('hidden');
-            } else {
+            if (currency === 'KRW') rateBadge.classList.add('hidden');
+            else {
                 rateBadge.classList.remove('hidden');
                 rateBadge.innerHTML = `환율: 1 ${currency} = <strong id="modal-rate-display">${effectiveRate}</strong>원`;
             }
 
-            const feeNotice = document.getElementById('fee-applied-notice');
-            if (currency !== 'KRW' && feePercent > 0) {
-                feeNotice.classList.remove('hidden');
-                document.getElementById('fee-applied-detail').textContent = `기준 ${baseRate}원 + ${feePercent}% = ${effectiveRate}원`;
-            } else {
-                feeNotice.classList.add('hidden');
-            }
-
             const totalKrw = currency === 'KRW' ? Math.round(rawAmount) : Math.round(rawAmount * effectiveRate);
             const finalKrw = Math.round(totalKrw * factor);
-
-            if (splitMode === 'half') {
-                const totalText = currency !== 'KRW'
-                    ? `총 ${formatForeignAmount(currency, rawAmount)} (≈ ${formatKRW(totalKrw)})`
-                    : `총 ${formatKRW(totalKrw)}`;
-                document.getElementById('exp-total-preview').textContent = totalText;
-            }
+            if (splitMode === 'half') document.getElementById('exp-total-preview').textContent = `총 ${formatKRW(totalKrw)}`;
             document.getElementById('exp-krw-preview').textContent = `≈ ${formatKRW(finalKrw)}`;
         }
 
@@ -3856,10 +2599,7 @@
             const memo = document.getElementById('exp-memo').value.trim();
             const effectiveRate = getEffectiveRateForCurrency(currency);
 
-            if (!inputAmount || inputAmount <= 0 || !title) {
-                showToast('금액과 항목 내용을 정확히 입력해주세요.');
-                return;
-            }
+            if (!inputAmount || inputAmount <= 0 || !title) return showToast('금액과 항목 내용을 정확히 입력해주세요.');
 
             const factor = splitMode === 'half' ? 0.5 : 1;
             const originalAmount = Number((inputAmount * factor).toFixed(2));
@@ -3870,87 +2610,44 @@
             if (id) {
                 const idx = state.expenses.findIndex(item => item.id === id);
                 if (idx !== -1) {
-                    state.expenses[idx] = {
-                        ...state.expenses[idx],
-                        currency,
-                        splitMode,
-                        originalAmount,
-                        originalTotalAmount: inputAmount,
-                        krwAmount,
-                        krwTotalAmount,
-                        rateApplied: effectiveRate,
-                        title,
-                        category,
-                        date,
-                        memo,
-                        images: [...tempExpImages]
-                    };
+                    state.expenses[idx] = { ...state.expenses[idx], currency, splitMode, originalAmount, originalTotalAmount: inputAmount, krwAmount, krwTotalAmount, rateApplied: effectiveRate, title, category, date, memo, images: [...tempExpImages] };
                 }
                 showToast('받을 돈 내역이 수정되었습니다.');
             } else {
                 state.expenses.unshift({
                     id: 'exp-' + Date.now(),
-                    currency,
-                    splitMode,
-                    originalAmount,
-                    originalTotalAmount: inputAmount,
-                    krwAmount,
-                    krwTotalAmount,
-                    rateApplied: effectiveRate,
-                    title,
-                    category,
-                    date,
-                    memo,
+                    currency, splitMode, originalAmount, originalTotalAmount: inputAmount, krwAmount, krwTotalAmount, rateApplied: effectiveRate,
+                    title, category, date, memo,
                     authorRole: state.activeRole,
                     authorName: activeAcc.name,
                     images: [...tempExpImages]
                 });
-
-                publishSystemNotification(
-                    'new-expense',
-                    'TRIP MONEY 새 정산 항목 등록',
-                    `새 정산 항목이 등록되었습니다. (${title} · ${formatKRW(krwAmount)})`,
-                    'all'
-                );
-
-                showToast(splitMode === 'half'
-                    ? `${activeAcc.name}님 명의로 더치페이(1/2) 받을 돈이 등록되었습니다.`
-                    : `${activeAcc.name}님 명의로 받을 돈이 등록되었습니다.`);
+                publishSystemNotification('new-expense', 'TRIP MONEY 새 정산 항목 등록', `새 정산 항목이 등록되었습니다. (${title} · ${formatKRW(krwAmount)})`, 'all');
+                showToast('받을 돈이 등록되었습니다.');
             }
-
             saveSharedState();
             closeModal('expense-modal');
             render();
         }
 
         function requestDeleteExpense(id) {
-            const item = state.expenses.find(e => e.id === id);
-            if (!item) return;
-            openPinVerifyModal('delete-expense', id, item.authorRole || 'me', item.authorName);
+            if (!ensureActiveAccountConfigured()) return;
+            state.expenses = state.expenses.filter(item => item.id !== id);
+            closeModal('expense-modal');
+            saveSharedState();
+            showToast('내역이 삭제되었습니다.');
+            render();
         }
 
         function triggerDeleteExpenseFromModal() {
             const id = document.getElementById('exp-id').value;
-            if (!id) return;
-            requestDeleteExpense(id);
+            if (id) requestDeleteExpense(id);
         }
 
         function openRepayModal(prefillFull = false) {
             if (!ensureActiveAccountConfigured()) return;
             const summary = calculateSummary();
             const activeAcc = getActiveAccount();
-            const ownerName = state.accounts.me?.name || '나';
-            const friendName = getFriendName();
-            const isFriend = state.activeRole === 'friend';
-
-            document.getElementById('repay-modal-title').textContent = isFriend ? '상환 송금 기록' : '상환 입금 기록';
-            document.getElementById('repay-modal-desc').innerHTML = isFriend
-                ? `<strong class="font-bold text-slate-700">${friendName}</strong>님이 <strong class="font-bold text-slate-700">${ownerName}</strong>님에게 상환(송금)한 금액을 기록합니다.`
-                : `<span class="friend-name-label font-bold text-slate-700">${friendName}</span>님이 나에게 상환(입금)한 금액을 기록합니다.`;
-            document.getElementById('repay-amount-label').innerHTML = isFriend
-                ? `상환 송금한 금액 (원화) <span class="text-rose-500">*</span>`
-                : `상환 받은 금액 (원화) <span class="text-rose-500">*</span>`;
-
             document.getElementById('repay-modal-author').textContent = activeAcc.name;
             document.getElementById('repay-amount').value = prefillFull && summary.remainingBalance > 0 ? summary.remainingBalance : '';
             document.getElementById('repay-method').value = '카카오페이 송금';
@@ -3958,21 +2655,15 @@
             document.getElementById('repay-date').value = today;
             document.getElementById('repay-date-display').textContent = formatKoreanDateDisplay(today);
             document.getElementById('repay-memo').value = '';
-            
             tempRepayImages = [];
             renderMultiImagePreviews('repay');
-            
             document.getElementById('repay-modal').classList.remove('hidden');
             lucide.createIcons();
         }
 
         function fillRemainingBalance() {
             const summary = calculateSummary();
-            if (summary.remainingBalance > 0) {
-                document.getElementById('repay-amount').value = summary.remainingBalance;
-            } else {
-                showToast('현재 남은 미정산 잔액이 없습니다.');
-            }
+            if (summary.remainingBalance > 0) document.getElementById('repay-amount').value = summary.remainingBalance;
         }
 
         function saveRepayment(e) {
@@ -3981,50 +2672,33 @@
             const method = document.getElementById('repay-method').value;
             const date = document.getElementById('repay-date').value || getTodayString();
             const memo = document.getElementById('repay-memo').value.trim();
-
-            if (!amount || amount <= 0) {
-                showToast('상환 받은 금액을 정확히 입력해주세요.');
-                return;
-            }
+            if (!amount || amount <= 0) return showToast('금액을 입력해주세요.');
 
             const activeAcc = getActiveAccount();
             state.repayments.unshift({
                 id: 'rep-' + Date.now(),
-                amount,
-                method,
-                date,
-                memo,
+                amount, method, date, memo,
                 authorRole: state.activeRole,
                 authorName: activeAcc.name,
                 images: [...tempRepayImages]
             });
-
-            publishSystemNotification(
-                'new-repayment',
-                'TRIP MONEY 상환 입금 확인',
-                `${getFriendName()}님의 상환 입금 내역이 등록되었습니다. (${formatKRW(amount)} · ${method})`,
-                'all'
-            );
-
+            publishSystemNotification('new-repayment', 'TRIP MONEY 상환 입금 확인', `${getFriendName()}님의 상환 입금 내역이 등록되었습니다. (${formatKRW(amount)})`, 'all');
             saveSharedState();
             closeModal('repay-modal');
-            showToast(`${activeAcc.name}님 명의로 상환 입금 기록이 저장되었습니다.`);
+            showToast('상환 입금 기록이 저장되었습니다.');
             render();
         }
 
         function requestDeleteRepayment(id) {
-            const item = state.repayments.find(r => r.id === id);
-            if (!item) return;
-            openPinVerifyModal('delete-repayment', id, item.authorRole || 'me', item.authorName);
+            if (!ensureActiveAccountConfigured()) return;
+            state.repayments = state.repayments.filter(item => item.id !== id);
+            saveSharedState();
+            showToast('상환 기록이 삭제되었습니다.');
+            render();
         }
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
+        function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
 
-        // ==========================================
-        // 다중 사진 압축 업로드 & 갤러리 뷰어
-        // ==========================================
         function compressImageFile(file) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -4033,26 +2707,17 @@
                     img.onload = function() {
                         const canvas = document.createElement('canvas');
                         const maxDim = 900;
-                        let w = img.width;
-                        let h = img.height;
+                        let w = img.width, h = img.height;
                         if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
                         }
                         canvas.width = w;
                         canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                         resolve(canvas.toDataURL('image/jpeg', 0.72));
                     };
-                    img.onerror = function() {
-                        resolve(evt.target.result);
-                    };
+                    img.onerror = () => resolve(evt.target.result);
                     img.src = evt.target.result;
                 };
                 reader.readAsDataURL(file);
@@ -4062,14 +2727,10 @@
         async function handleMultiImageUpload(event, type) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
-
             for (const file of files) {
                 const compressed = await compressImageFile(file);
-                if (type === 'exp') {
-                    tempExpImages.push(compressed);
-                } else {
-                    tempRepayImages.push(compressed);
-                }
+                if (type === 'exp') tempExpImages.push(compressed);
+                else tempRepayImages.push(compressed);
             }
             event.target.value = '';
             renderMultiImagePreviews(type);
@@ -4077,11 +2738,8 @@
         }
 
         function removeMultiImage(type, index) {
-            if (type === 'exp') {
-                tempExpImages.splice(index, 1);
-            } else {
-                tempRepayImages.splice(index, 1);
-            }
+            if (type === 'exp') tempExpImages.splice(index, 1);
+            else tempRepayImages.splice(index, 1);
             renderMultiImagePreviews(type);
         }
 
@@ -4089,22 +2747,14 @@
             const list = type === 'exp' ? tempExpImages : tempRepayImages;
             const grid = document.getElementById(`${type}-image-preview-grid`);
             const badge = document.getElementById(`${type}-img-count-badge`);
-
-            if (list.length === 0) {
-                grid.classList.add('hidden');
-                grid.innerHTML = '';
-                badge.classList.add('hidden');
-                return;
-            }
-
+            if (list.length === 0) { grid.classList.add('hidden'); grid.innerHTML = ''; badge.classList.add('hidden'); return; }
             badge.textContent = `${list.length}장 첨부됨`;
             badge.classList.remove('hidden');
             grid.classList.remove('hidden');
             grid.innerHTML = list.map((src, idx) => `
                 <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-                    <img src="${src}" alt="첨부 ${idx + 1}" class="w-full h-full object-cover">
+                    <img src="${src}" class="w-full h-full object-cover">
                     <button type="button" onclick="removeMultiImage('${type}', ${idx})" class="absolute top-1 right-1 bg-slate-900/75 text-white w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold">✕</button>
-                    <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${idx + 1}</span>
                 </div>
             `).join('');
         }
@@ -4112,13 +2762,7 @@
         function openGalleryViewer(registryId, startIndex = 0) {
             const entry = window.__galleryRegistry && window.__galleryRegistry[registryId];
             if (!entry || !entry.images || entry.images.length === 0) return;
-
-            galleryState = {
-                images: entry.images,
-                index: Math.max(0, Math.min(startIndex, entry.images.length - 1)),
-                title: entry.title || '증빙 이미지',
-                subtitle: entry.subtitle || ''
-            };
+            galleryState = { images: entry.images, index: startIndex, title: entry.title || '증빙 이미지', subtitle: entry.subtitle || '' };
             updateGalleryViewerUI();
             document.getElementById('image-viewer-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -4131,10 +2775,7 @@
             updateGalleryViewerUI();
         }
 
-        function selectGalleryImage(idx) {
-            galleryState.index = idx;
-            updateGalleryViewerUI();
-        }
+        function selectGalleryImage(idx) { galleryState.index = idx; updateGalleryViewerUI(); }
 
         function updateGalleryViewerUI() {
             const { images, index, title, subtitle } = galleryState;
@@ -4142,159 +2783,49 @@
             document.getElementById('viewer-subtitle').textContent = subtitle;
             document.getElementById('viewer-img').src = images[index];
             document.getElementById('viewer-counter').textContent = `${index + 1} / ${images.length}`;
-
-            const prevBtn = document.getElementById('viewer-prev-btn');
-            const nextBtn = document.getElementById('viewer-next-btn');
-            const strip = document.getElementById('viewer-thumb-strip');
-
-            if (images.length > 1) {
-                prevBtn.classList.remove('hidden');
-                nextBtn.classList.remove('hidden');
-                strip.innerHTML = images.map((src, idx) => `
-                    <button type="button" onclick="selectGalleryImage(${idx})" class="w-12 h-12 rounded-xl overflow-hidden border-2 shrink-0 transition ${idx === index ? 'border-blue-500 scale-105' : 'border-transparent opacity-55 hover:opacity-90'}">
-                        <img src="${src}" class="w-full h-full object-cover">
-                    </button>
-                `).join('');
-            } else {
-                prevBtn.classList.add('hidden');
-                nextBtn.classList.add('hidden');
-                strip.innerHTML = '';
-            }
+            document.getElementById('viewer-prev-btn').classList.toggle('hidden', images.length <= 1);
+            document.getElementById('viewer-next-btn').classList.toggle('hidden', images.length <= 1);
         }
 
-        function updateSearch(val) {
-            state.searchQuery = val;
-            render();
-        }
-
-        function switchCalcCurrency(code) {
-            state.baseCurrency = code;
-            state.exchangeRate = getBaseRateForCurrency(code);
-            saveSharedState();
-            render();
-            fetchLiveExchangeRate(false, code);
-        }
-
+        function updateSearch(val) { state.searchQuery = val; render(); }
+        function switchCalcCurrency(code) { state.baseCurrency = code; state.exchangeRate = getBaseRateForCurrency(code); saveSharedState(); render(); fetchLiveExchangeRate(false, code); }
         function updateGlobalRate(val, code = 'CNY') {
             const num = parseFloat(val);
-            if (num && num > 0) {
-                state.currencyRates = state.currencyRates || {};
+            if (num > 0) {
                 state.currencyRates[code] = num;
-                if (state.baseCurrency === code) {
-                    state.exchangeRate = num;
-                }
+                if (state.baseCurrency === code) state.exchangeRate = num;
                 saveSharedState();
-                showToast(`기준 환율이 1 ${code} = ${num}원으로 적용되었습니다.`);
                 render();
             }
         }
-
-        function updateCardFeePercent(val) {
-            const fee = Math.max(0, Math.min(20, parseFloat(val) || 0));
-            state.cardFeePercent = fee;
-            saveSharedState();
-            showToast(`해외결제 카드 수수료율 ${fee}% 적용됨`);
-            render();
-        }
-
+        function updateCardFeePercent(val) { state.cardFeePercent = Math.max(0, parseFloat(val) || 0); saveSharedState(); render(); }
         function convertFromForeign(code) {
-            const foreignVal = parseFloat(document.getElementById('calc-foreign').value);
-            const krwInput = document.getElementById('calc-krw');
-            if (!isNaN(foreignVal)) {
-                krwInput.value = Math.round(foreignVal * getEffectiveRateForCurrency(code));
-            } else {
-                krwInput.value = '';
-            }
+            const v = parseFloat(document.getElementById('calc-foreign').value);
+            document.getElementById('calc-krw').value = !isNaN(v) ? Math.round(v * getEffectiveRateForCurrency(code)) : '';
         }
-
         function convertFromKRW(code) {
-            const krw = parseFloat(document.getElementById('calc-krw').value);
-            const foreignInput = document.getElementById('calc-foreign');
-            if (!isNaN(krw)) {
-                foreignInput.value = (krw / getEffectiveRateForCurrency(code)).toFixed(2);
-            } else {
-                foreignInput.value = '';
-            }
-        }
-
-        function quickForeign(amount, code) {
-            document.getElementById('calc-foreign').value = amount;
-            convertFromForeign(code);
+            const v = parseFloat(document.getElementById('calc-krw').value);
+            document.getElementById('calc-foreign').value = !isNaN(v) ? (v / getEffectiveRateForCurrency(code)).toFixed(2) : '';
         }
 
         Object.assign(window, {
-            state,
-            switchTab,
-            openExpenseDetailModal,
-            saveFirebaseConfigFromUI,
-            copyShareLinkWithConfig,
-            openTripSettingsModal,
-            selectCurrencyPreset,
-            saveTripSettings,
-            openNotificationModal,
-            toggleNotificationSetting,
-            requestBrowserNotificationPermission,
-            sendSystemRemindNotification,
-            markAllNotificationsRead,
-            dismissSingleNotification,
-            openAccountModal,
-            hideAccountSubForms,
-            handleAccountCardClick,
-            showInitialSetupForm,
-            handleInitialAccountSetup,
-            handleAccountLoginSwitch,
-            saveMyAccountSettings,
-            openPinVerifyModal,
-            submitPinVerification,
+            state, switchTab, openExpenseDetailModal, saveFirebaseConfigFromUI, copyShareLinkWithConfig,
+            openTripSettingsModal, selectCurrencyPreset, saveTripSettings, openNotificationModal,
+            toggleNotificationSetting, requestBrowserNotificationPermission, sendSystemRemindNotification,
+            markAllNotificationsRead, dismissSingleNotification, openAccountModal, updateSimpleDisplayNames,
             openCategoryManagerModal,
-            selectCategoryEmoji,
-            resetCategoryForm,
-            startEditCategory,
-            saveCategoryItem,
-            deleteCategoryItem,
-            resetDefaultCategories,
-            setSplitMode,
-            handleExpenseCurrencyChange,
-            openExpenseModal,
-            requestEditExpense,
-            updateExpensePreview,
-            saveExpense,
-            requestDeleteExpense,
-            triggerDeleteExpenseFromModal,
-            openRepayModal,
-            fillRemainingBalance,
-            saveRepayment,
-            requestDeleteRepayment,
-            openBankModal,
-            saveBankAccount,
-            copyBankAccount,
-            exportLedgerCSV,
-            exportBackupJSON,
-            importBackupJSON,
-            requestResetLedger,
-            handleReceiptOCR,
-            closeModal,
-            syncDateDisplay,
-            updateSearch,
-            handleMultiImageUpload,
-            removeMultiImage,
-            openGalleryViewer,
-            navigateGallery,
-            selectGalleryImage,
-            fetchLiveExchangeRate,
-            handleGoogleSignIn,
-            handleGoogleSignOut,
-            switchCalcCurrency,
-            updateGlobalRate,
-            updateCardFeePercent,
-            convertFromForeign,
-            convertFromKRW,
-            quickForeign
+            selectCategoryEmoji, resetCategoryForm, startEditCategory, saveCategoryItem, deleteCategoryItem,
+            resetDefaultCategories, setSplitMode, handleExpenseCurrencyChange, openExpenseModal,
+            requestEditExpense, updateExpensePreview, saveExpense, requestDeleteExpense, triggerDeleteExpenseFromModal,
+            openRepayModal, fillRemainingBalance, saveRepayment, requestDeleteRepayment, openBankModal,
+            saveBankAccount, copyBankAccount, exportLedgerCSV, exportBackupJSON, importBackupJSON,
+            requestResetLedger, handleReceiptOCR, closeModal, syncDateDisplay, updateSearch,
+            handleMultiImageUpload, removeMultiImage, openGalleryViewer, navigateGallery, selectGalleryImage,
+            fetchLiveExchangeRate, handleGoogleSignIn, handleGoogleSignOut, switchCalcCurrency,
+            updateGlobalRate, updateCardFeePercent, convertFromForeign, convertFromKRW
         });
 
-        window.onload = () => {
-            initFirebaseSync();
-        };
+        window.onload = () => { initFirebaseSync(); };
     </script>
 </body>
 </html>
