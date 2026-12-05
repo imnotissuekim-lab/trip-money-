@@ -18,10 +18,10 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // 파란색 그라데이션 배경
+                // 검정색 그라데이션 배경 (상단 로고와 통일)
                 const grad = ctx.createLinearGradient(0, 0, 180, 180);
-                grad.addColorStop(0, '#2563eb');
-                grad.addColorStop(1, '#1d4ed8');
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#1e293b');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 180, 180);
 
@@ -111,7 +111,7 @@
         <!-- 상단 헤더 -->
         <header class="bg-white/95 backdrop-blur-md px-3.5 pt-3.5 pb-3 border-b border-slate-100 sticky top-0 z-20 flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 shrink-0">
+                <div id="header-logo-box" class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0 transition-colors">
                     <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
@@ -137,7 +137,7 @@
                     </svg>
                     <span id="header-notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
                 </button>
-                <button onclick="openAccountModal()" class="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-blue-200/70 whitespace-nowrap">
+                <button id="active-account-btn" onclick="openAccountModal()" class="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-blue-200/70 whitespace-nowrap">
                     <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i>
                     <span id="active-account-badge">나 접속중</span>
                 </button>
@@ -149,11 +149,11 @@
             <!-- 동적 렌더링 영역 -->
         </main>
 
-        <!-- 빠른 등록 플로팅 버튼 (홈 탭: + 받을 돈 등록) -->
+        <!-- 빠른 등록 플로팅 버튼 (홈 탭: 나='받을 돈 등록', 친구='내역 추가') -->
         <div id="fab-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pointer-events-none z-20 flex justify-end">
-            <button onclick="openExpenseModal()" class="pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all">
+            <button id="fab-expense-btn" onclick="openExpenseModal()" class="pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>받을 돈 등록</span>
+                <span id="fab-expense-label">받을 돈 등록</span>
             </button>
         </div>
 
@@ -483,8 +483,8 @@
                     </form>
                 </div>
 
-                <!-- 4) 분류(카테고리) 관리 바로가기 -->
-                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
+                <!-- 4) 분류(카테고리) 관리 바로가기 (계정 1 '나' 전용) -->
+                <div id="owner-category-section" class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between">
                     <div>
                         <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="tags" class="w-4 h-4 text-indigo-600"></i>
@@ -497,8 +497,8 @@
                     </button>
                 </div>
 
-                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 -->
-                <div class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
+                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 (계정 1 '나' 전용) -->
+                <div id="owner-firebase-section" class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="cloud" class="w-4 h-4 text-blue-600"></i>
@@ -520,8 +520,8 @@
                     </div>
                 </div>
 
-                <!-- 5) 데이터 백업(엑셀/JSON) 및 새 정산 초기화 -->
-                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                <!-- 5) 데이터 백업(엑셀/JSON) 및 새 정산 초기화 (계정 1 '나' 전용) -->
+                <div id="owner-backup-section" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="database" class="w-4 h-4 text-blue-600"></i>
@@ -676,7 +676,7 @@
                     </div>
 
                     <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-medium">친구에게 최종 청구할 금액</span>
+                        <span id="exp-krw-preview-label" class="text-slate-500 font-medium">친구에게 최종 청구할 금액</span>
                         <span id="exp-krw-preview" class="font-extrabold text-blue-600 text-sm">≈ 0원</span>
                     </div>
                 </div>
@@ -744,7 +744,7 @@
                     <button type="button" id="btn-delete-expense" onclick="triggerDeleteExpenseFromModal()" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition shrink-0">
                         삭제
                     </button>
-                    <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition">
+                    <button type="submit" id="btn-save-expense" class="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition">
                         받을 돈 저장하기
                     </button>
                 </div>
@@ -801,8 +801,8 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-16 max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-2xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">상환 입금 기록</h2>
-                    <p class="text-xs text-slate-500 mt-0.5"><span class="friend-name-label font-bold text-slate-700">현선</span>님이 나에게 상환(입금)한 금액을 기록합니다.</p>
+                    <h2 id="repay-modal-title" class="text-lg font-extrabold text-slate-900">상환 입금 기록</h2>
+                    <p id="repay-modal-desc" class="text-xs text-slate-500 mt-0.5"><span class="friend-name-label font-bold text-slate-700">현선</span>님이 나에게 상환(입금)한 금액을 기록합니다.</p>
                 </div>
                 <button onclick="closeModal('repay-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -839,7 +839,7 @@
 
                 <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200/80 overflow-hidden">
                     <div class="flex items-center justify-between mb-1.5 gap-2">
-                        <label class="text-xs font-bold text-emerald-900">상환 받은 금액 (원화) <span class="text-rose-500">*</span></label>
+                        <label id="repay-amount-label" class="text-xs font-bold text-emerald-900">상환 받은 금액 (원화) <span class="text-rose-500">*</span></label>
                         <button type="button" onclick="fillRemainingBalance()" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded-md transition shrink-0">
                             남은 잔액 전액 입력
                         </button>
@@ -2652,12 +2652,15 @@
 
         function switchTab(tabName) {
             state.currentTab = tabName;
+            const isFriend = state.activeRole === 'friend';
+            const activeTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
+
             document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'text-emerald-600', 'font-semibold');
                 if (btn.dataset.tab === tabName) {
                     btn.classList.remove('text-slate-400', 'font-medium');
-                    btn.classList.add('text-blue-600', 'font-semibold');
+                    btn.classList.add(activeTextClass, 'font-semibold');
                 } else {
-                    btn.classList.remove('text-blue-600', 'font-semibold');
                     btn.classList.add('text-slate-400', 'font-medium');
                 }
             });
@@ -2679,12 +2682,48 @@
 
         function renderHeaderStatus() {
             const activeAcc = getActiveAccount();
+            const ownerName = state.accounts.me?.name || '나';
             const friendName = getFriendName();
+            const isFriend = state.activeRole === 'friend';
             const configured = isAccountConfigured(activeAcc);
             const curInfo = getCurrencyInfo(state.baseCurrency);
+
+            // 계정 역할별 상단 버튼 컬러 테마 전환 (로고 박스는 검정색 통일)
+            const logoBox = document.getElementById('header-logo-box');
+            if (logoBox) {
+                logoBox.className = 'w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/15 shrink-0 transition-colors';
+            }
+
+            const accountBtn = document.getElementById('active-account-btn');
+            if (accountBtn) {
+                accountBtn.className = isFriend
+                    ? 'flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-emerald-200/80 whitespace-nowrap'
+                    : 'flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition shrink-0 border border-blue-200/70 whitespace-nowrap';
+            }
+
+            const fabBtn = document.getElementById('fab-expense-btn');
+            const fabLabel = document.getElementById('fab-expense-label');
+            if (fabBtn && fabLabel) {
+                fabBtn.className = isFriend
+                    ? 'pointer-events-auto flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-600/30 font-semibold text-xs transition-all'
+                    : 'pointer-events-auto flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-4 py-3 rounded-full shadow-lg shadow-blue-600/30 font-semibold text-xs transition-all';
+                fabLabel.textContent = isFriend ? '정산 내역 등록' : '받을 돈 등록';
+            }
+
+            const activeTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'text-emerald-600');
+                if (btn.dataset.tab === state.currentTab) {
+                    btn.classList.add(activeTextClass);
+                }
+            });
+
             const subtitleEl = document.getElementById('header-trip-subtitle');
             if (subtitleEl) {
-                subtitleEl.innerHTML = `${curInfo.flag} ${state.tripTitle || '일상 정산'} (친구: <strong id="header-friend-name" class="text-slate-700 font-bold">${friendName}</strong>)`;
+                const partnerText = isFriend
+                    ? `정산 상대: <strong class="text-slate-700 font-bold">${ownerName}</strong>`
+                    : `친구: <strong id="header-friend-name" class="text-slate-700 font-bold">${friendName}</strong>`;
+                subtitleEl.innerHTML = `${curInfo.flag} ${state.tripTitle || '일상 정산'} (${partnerText})`;
             }
             document.getElementById('active-account-badge').textContent = configured
                 ? `${activeAcc.name} 접속중`
@@ -2746,7 +2785,9 @@
             renderHeaderStatus();
             const main = document.getElementById('main-content');
             const summary = calculateSummary();
+            const ownerName = state.accounts.me?.name || '나';
             const friendName = getFriendName();
+            const isFriend = state.activeRole === 'friend';
             const isForeignMode = state.baseCurrency !== 'KRW';
             const effectiveRate = getEffectiveRate();
 
@@ -2755,6 +2796,28 @@
                 const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
                 const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
                 const latestUnread = unreadNotifs[0] || null;
+
+                // 계정별 메인 카드 테마 & 문구 분기
+                const cardGradient = isSettled
+                    ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 shadow-emerald-900/15'
+                    : (isFriend
+                        ? 'bg-gradient-to-br from-emerald-600 via-green-600 to-teal-800 shadow-emerald-900/20'
+                        : 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 shadow-blue-900/15');
+
+                const topPillText = isSettled
+                    ? '🎉 정산 완료'
+                    : (isFriend ? '💸 미정산 갚을 돈' : '💰 미정산 받을 돈');
+
+                const balanceSubtitleText = isSettled
+                    ? (isFriend ? `${ownerName}님에게 갚을 돈을 모두 정산했습니다` : `${friendName}님에게 받을 돈을 모두 정산받았습니다`)
+                    : (isFriend ? `${friendName}님이 앞으로 갚을 잔액` : `${friendName}님에게 앞으로 받을 잔액`);
+
+                const leftStatLabel = isFriend ? '총 청구된 금액 (갚을 돈 합계)' : '총 청구 금액 (받을 돈 합계)';
+                const rightStatLabel = isFriend ? '내가 상환한 금액' : '상환 받은 금액';
+                const progressColorClass = isFriend ? 'bg-emerald-600' : 'bg-blue-600';
+                const progressTextClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
+                const recentSectionTitle = isFriend ? '최근 등록된 정산 내역' : '최근 등록한 받을 돈';
+                const amountAccentClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
 
                 main.innerHTML = `
                     ${latestUnread ? `
@@ -2775,10 +2838,10 @@
                     ` : ''}
 
                     <!-- 미정산 잔액 메인 카드 -->
-                    <div class="rounded-3xl p-5 text-white shadow-xl ${isSettled ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 shadow-emerald-900/15' : 'bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 shadow-blue-900/15'}">
+                    <div class="rounded-3xl p-5 text-white shadow-xl ${cardGradient}">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-xs">
-                                ${isSettled ? '🎉 정산 완료' : '💰 미정산 받을 돈'}
+                                ${topPillText}
                             </span>
                             ${isForeignMode ? `
                                 <button type="button" onclick="openTripSettingsModal()" class="text-[11px] text-white/90 hover:text-white font-medium truncate">
@@ -2793,8 +2856,8 @@
                         
                         <div class="mt-4">
                             <div class="flex items-center gap-1.5">
-                                <p class="text-xs text-white/85 font-medium">
-                                    ${isSettled ? `${friendName}님에게 받을 돈을 모두 정산받았습니다` : `${friendName}님에게 앞으로 받을 잔액`}
+                                <p class="text-xs text-white/90 font-medium">
+                                    ${balanceSubtitleText}
                                 </p>
                                 <button onclick="openAccountModal()" title="계정 및 이름 설정" class="w-5 h-5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white/90 transition">
                                     <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
@@ -2807,12 +2870,12 @@
 
                         <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
                             <div>
-                                <p class="text-white/75 text-[11px]">총 청구 금액 (받을 돈 합계)</p>
+                                <p class="text-white/75 text-[11px]">${leftStatLabel}</p>
                                 <p class="font-bold text-sm mt-0.5">${formatKRW(summary.totalReceivable)}</p>
                             </div>
                             <div>
-                                <p class="text-white/75 text-[11px]">상환 받은 금액</p>
-                                <p class="font-bold text-sm mt-0.5 text-emerald-200">${formatKRW(summary.totalRepaid)}</p>
+                                <p class="text-white/75 text-[11px]">${rightStatLabel}</p>
+                                <p class="font-bold text-sm mt-0.5 ${isFriend ? 'text-lime-200' : 'text-emerald-200'}">${formatKRW(summary.totalRepaid)}</p>
                             </div>
                         </div>
                     </div>
@@ -2820,33 +2883,33 @@
                     <!-- 정산 진행률 요약 바 -->
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
                         <div class="flex items-center justify-between text-xs mb-2">
-                            <span class="font-bold text-slate-700">정산 진행률</span>
-                            <span class="font-extrabold text-blue-600">
+                            <span class="font-bold text-slate-700">${isFriend ? '상환 진행률' : '정산 진행률'}</span>
+                            <span class="font-extrabold ${progressTextClass}">
                                 ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}% 완료
                             </span>
                         </div>
                         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}%"></div>
+                            <div class="h-full ${progressColorClass} rounded-full transition-all duration-500" style="width: ${summary.totalReceivable > 0 ? Math.min(100, Math.round((summary.totalRepaid / summary.totalReceivable) * 100)) : 0}%"></div>
                         </div>
                         <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                            <span>청구 건수 ${summary.expenseCount}건</span>
+                            <span>${isFriend ? '정산 내역' : '청구 건수'} ${summary.expenseCount}건</span>
                             <span>상환 횟수 ${summary.repaymentCount}회</span>
                         </div>
                     </div>
 
-                    <!-- 최근 받을 돈 내역 (최근 5건 + 클릭 시 상세보기/수정/삭제) -->
+                    <!-- 최근 내역 (최근 5건 + 클릭 시 상세보기/수정/삭제) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-1">
-                            <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
-                            <button onclick="switchTab('expenses')" class="text-xs font-semibold text-blue-600 flex items-center gap-0.5">
+                            <h3 class="font-extrabold text-sm text-slate-800">${recentSectionTitle}</h3>
+                            <button onclick="switchTab('expenses')" class="text-xs font-semibold ${progressTextClass} flex items-center gap-0.5">
                                 전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                         <div class="space-y-2.5">
                             ${recentExpenses.length === 0 ? `
                                 <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
-                                    <p class="text-sm font-bold text-slate-500">아직 등록된 받을 돈 내역이 없습니다.</p>
-                                    <p class="text-xs text-slate-400 mt-1">우측 하단 '받을 돈 등록' 버튼을 눌러 기록해보세요.</p>
+                                    <p class="text-sm font-bold text-slate-500">아직 등록된 정산 내역이 없습니다.</p>
+                                    <p class="text-xs text-slate-400 mt-1">우측 하단 등록 버튼을 눌러 기록해보세요.</p>
                                 </div>
                             ` : recentExpenses.map(item => {
                                 const meta = getCategoryMeta(item.category);
@@ -2865,14 +2928,14 @@
                                                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                                                             작성: ${authorLabel}
                                                         </span>
-                                                        ${isHalf ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
+                                                        ${isHalf ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-600'}">더치페이 1/2</span>` : ''}
                                                         <span class="text-[10px] text-slate-400">${item.date}</span>
                                                     </div>
                                                     <p class="font-bold text-sm text-slate-800 truncate mt-1">${item.title}</p>
                                                 </div>
                                             </div>
                                             <div class="text-right shrink-0 ml-2">
-                                                <p class="font-extrabold text-sm text-blue-600">${formatKRW(item.krwAmount)}</p>
+                                                <p class="font-extrabold text-sm ${amountAccentClass}">${formatKRW(item.krwAmount)}</p>
                                                 <p class="text-[11px] text-slate-400">
                                                     ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : ''}
                                                     ${isHalf && item.originalTotalAmount ? ` (총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)})` : ''}
@@ -2890,10 +2953,14 @@
                     .filter(item => item.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || (item.memo && item.memo.toLowerCase().includes(state.searchQuery.toLowerCase())))
                     .sort((a, b) => b.date.localeCompare(a.date));
 
+                const addBtnClass = isFriend ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700';
+                const authorBadgeClass = isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700';
+                const priceColorClass = isFriend ? 'text-emerald-600' : 'text-blue-600';
+
                 main.innerHTML = `
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-extrabold text-slate-900">전체 내역 (${filtered.length})</h2>
-                        <button onclick="openExpenseModal()" class="bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+                        <button onclick="openExpenseModal()" class="${addBtnClass} text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
                         </button>
                     </div>
@@ -2923,7 +2990,7 @@
                                             </div>
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">
+                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${authorBadgeClass}">
                                                         작성자: ${authorLabel}
                                                     </span>
                                                     ${isHalf ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600">더치페이 1/2</span>` : ''}
@@ -2934,9 +3001,9 @@
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
-                                            <p class="font-extrabold text-base text-blue-600">${formatKRW(item.krwAmount)}</p>
+                                            <p class="font-extrabold text-base ${priceColorClass}">${formatKRW(item.krwAmount)}</p>
                                             <p class="text-[11px] text-slate-400">
-                                                ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : '원화 청구'}
+                                                ${isForeign ? formatForeignAmount(item.currency, item.originalAmount) : (isFriend ? '원화 정산' : '원화 청구')}
                                                 ${isHalf && item.originalTotalAmount ? `<br><span class="text-[10px] text-indigo-500 font-semibold">(총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)}의 1/2)</span>` : ''}
                                             </p>
                                         </div>
@@ -2962,19 +3029,30 @@
                 const hasBank = Boolean(state.bankAccount && state.bankAccount.accountNumber);
                 const isOwnerRole = state.activeRole === 'me';
 
+                const settleHeaderTitle = isFriend ? '내 상환 현황 및 입금 내역' : '정산 현황 및 상환 내역';
+                const bankCardTitle = isFriend ? `${ownerName}님 입금 계좌번호` : '정산 입금 계좌';
+                const remainLabel = isFriend ? '내가 앞으로 갚을 남은 잔액' : '남은 미정산 잔액';
+                const remainDesc = isComplete
+                    ? (isFriend ? `${ownerName}님에게 모든 금액을 상환했습니다.` : `${friendName}님이 모든 금액을 상환했습니다.`)
+                    : (isFriend ? `${friendName}님이 ${ownerName}님에게 앞으로 갚아야 할 남은 금액입니다.` : `${friendName}님이 앞으로 갚아야 할 남은 금액입니다.`);
+                const totalChargeRowLabel = isFriend ? '총 정산 대상 금액 (갚을 돈 누적)' : '총 청구 금액 (받을 돈 누적)';
+                const totalRepaidRowLabel = isFriend ? '내가 상환한 금액 누적' : '상환 받은 금액 누적';
+
                 main.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <h2 class="text-lg font-extrabold text-slate-900">정산 현황 및 상환 내역</h2>
+                        <h2 class="text-lg font-extrabold text-slate-900">${settleHeaderTitle}</h2>
                     </div>
 
-                    <!-- 내 입금 계좌번호 등록 & 원클릭 복사 카드 -->
+                    <!-- 입금 계좌번호 등록 & 원클릭 복사 카드 -->
                     <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-4 rounded-2xl shadow-md flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">정산 입금 계좌</span>
-                                <button type="button" onclick="openBankModal()" class="text-[10px] font-bold text-blue-300 hover:text-blue-200 underline">
-                                    ${hasBank ? '수정' : '등록하기'}
-                                </button>
+                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">${bankCardTitle}</span>
+                                ${isOwnerRole ? `
+                                    <button type="button" onclick="openBankModal()" class="text-[10px] font-bold text-blue-300 hover:text-blue-200 underline">
+                                        ${hasBank ? '수정' : '등록하기'}
+                                    </button>
+                                ` : ''}
                             </div>
                             ${hasBank ? `
                                 <p class="font-extrabold text-sm mt-1 truncate">
@@ -2982,13 +3060,20 @@
                                 </p>
                                 ${state.bankAccount.holderName ? `<p class="text-[11px] text-slate-400 mt-0.5">예금주: ${state.bankAccount.holderName}</p>` : ''}
                             ` : `
-                                <p class="text-xs font-semibold text-slate-300 mt-1">입금받을 계좌번호를 등록해 두세요</p>
+                                <p class="text-xs font-semibold text-slate-300 mt-1">${isFriend ? `${ownerName}님이 아직 계좌번호를 등록하지 않았습니다` : '입금받을 계좌번호를 등록해 두세요'}</p>
                             `}
                         </div>
-                        <button type="button" onclick="${hasBank ? 'copyBankAccount()' : 'openBankModal()'}" class="shrink-0 px-3 py-2 rounded-xl ${hasBank ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-white/15 hover:bg-white/25 text-white'} text-xs font-extrabold flex items-center gap-1.5 transition">
-                            <i data-lucide="${hasBank ? 'copy' : 'plus'}" class="w-3.5 h-3.5"></i>
-                            <span>${hasBank ? '계좌 복사' : '계좌 등록'}</span>
-                        </button>
+                        ${hasBank ? `
+                            <button type="button" onclick="copyBankAccount()" class="shrink-0 px-3 py-2 rounded-xl ${isFriend ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-blue-600 hover:bg-blue-500'} text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>계좌 복사</span>
+                            </button>
+                        ` : (isOwnerRole ? `
+                            <button type="button" onclick="openBankModal()" class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>계좌 등록</span>
+                            </button>
+                        ` : '')}
                     </div>
 
                     ${isOwnerRole && summary.remainingBalance > 0 ? `
@@ -3008,28 +3093,28 @@
 
                     <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-500">남은 미정산 잔액</span>
-                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}">
+                            <span class="text-xs font-bold text-slate-500">${remainLabel}</span>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-50 text-emerald-600' : (isFriend ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-600')}">
                                 ${isComplete ? '정산 완료됨' : '미정산 잔액 있음'}
                             </span>
                         </div>
 
                         <div>
-                            <p class="text-3xl font-extrabold ${isComplete ? 'text-emerald-600' : 'text-blue-600'}">
+                            <p class="text-3xl font-extrabold ${isComplete || isFriend ? 'text-emerald-600' : 'text-blue-600'}">
                                 ${summary.remainingBalance > 0 ? formatKRW(summary.remainingBalance) : '0원'}
                             </p>
                             <p class="text-xs text-slate-500 mt-1">
-                                ${isComplete ? `${friendName}님이 모든 금액을 상환했습니다.` : `${friendName}님이 앞으로 갚아야 할 남은 금액입니다.`}
+                                ${remainDesc}
                             </p>
                         </div>
 
                         <div class="bg-slate-50 p-3.5 rounded-2xl space-y-2 text-xs">
                             <div class="flex justify-between">
-                                <span class="text-slate-500">총 청구 금액 (받을 돈 누적)</span>
+                                <span class="text-slate-500">${totalChargeRowLabel}</span>
                                 <span class="font-bold text-slate-800">${formatKRW(summary.totalReceivable)}</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-slate-500">상환 받은 금액 누적</span>
+                                <span class="text-slate-500">${totalRepaidRowLabel}</span>
                                 <span class="font-bold text-emerald-600">- ${formatKRW(summary.totalRepaid)}</span>
                             </div>
                         </div>
@@ -3046,7 +3131,7 @@
                         <div class="space-y-2.5">
                             ${state.repayments.length === 0 ? `
                                 <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
-                                    <p class="text-xs font-bold text-slate-400">아직 상환 받은 기록이 없습니다.</p>
+                                    <p class="text-xs font-bold text-slate-400">아직 상환 기록이 없습니다.</p>
                                 </div>
                             ` : [...state.repayments].sort((a, b) => b.date.localeCompare(a.date)).map(rep => {
                                 const authorLabel = rep.authorName || (state.accounts[rep.authorRole]?.name) || '나';
@@ -3198,12 +3283,26 @@
         // ==========================================
         // 계정 관리 / 로그인 전환 & 암호 검증 핸들러
         // ==========================================
+        function updateOwnerOnlySectionsVisibility() {
+            const isOwner = state.activeRole === 'me';
+            ['owner-category-section', 'owner-firebase-section', 'owner-backup-section'].forEach(secId => {
+                const el = document.getElementById(secId);
+                if (!el) return;
+                if (isOwner) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
         function openAccountModal(targetSetupRole = null) {
             hideAccountSubForms();
             renderGoogleAuthSection();
             renderAccountSwitchButtons();
             renderMyAccountEditSection();
             renderFirebaseConfigSection();
+            updateOwnerOnlySectionsVisibility();
             document.getElementById('account-modal').classList.remove('hidden');
 
             if (targetSetupRole && !isAccountConfigured(state.accounts[targetSetupRole])) {
@@ -3264,6 +3363,7 @@
                 hideAccountSubForms();
                 renderAccountSwitchButtons();
                 renderMyAccountEditSection();
+                updateOwnerOnlySectionsVisibility();
                 render();
                 showToast(`Google 본인 인증으로 '${targetAcc.name}' 계정에 즉시 전환되었습니다.`);
                 return;
@@ -3323,6 +3423,7 @@
             saveSharedState();
             renderAccountSwitchButtons();
             renderMyAccountEditSection();
+            updateOwnerOnlySectionsVisibility();
             render();
             showToast(`'${nameVal}' 계정이 암호와 함께 안전하게 등록되었습니다.`);
         }
@@ -3364,6 +3465,7 @@
             hideAccountSubForms();
             renderAccountSwitchButtons();
             renderMyAccountEditSection();
+            updateOwnerOnlySectionsVisibility();
             render();
             showToast(`본인 인증 완료: '${targetAcc.name}' 계정으로 전환되었습니다.`);
         }
@@ -3632,12 +3734,21 @@
         function openExpenseModal() {
             if (!ensureActiveAccountConfigured()) return;
             const activeAcc = getActiveAccount();
+            const isFriend = state.activeRole === 'friend';
             const defaultCur = state.baseCurrency || 'KRW';
             const defaultCat = (state.categories && state.categories[0]?.name) || '식비';
             renderCategorySelectOptions(defaultCat);
 
-            document.getElementById('expense-modal-title').textContent = '받을 돈 등록';
+            document.getElementById('expense-modal-title').textContent = isFriend ? '정산 내역 등록' : '받을 돈 등록';
             document.getElementById('expense-modal-author').textContent = activeAcc.name;
+            document.getElementById('expense-modal-author').className = isFriend ? 'text-emerald-600' : 'text-blue-600';
+            document.getElementById('exp-krw-preview-label').textContent = isFriend ? '최종 반영될 정산 금액' : '친구에게 최종 청구할 금액';
+            const saveBtn = document.getElementById('btn-save-expense');
+            saveBtn.textContent = isFriend ? '정산 내역 저장하기' : '받을 돈 저장하기';
+            saveBtn.className = isFriend
+                ? 'flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition'
+                : 'flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 transition';
+
             document.getElementById('exp-id').value = '';
             document.getElementById('exp-currency').value = defaultCur;
             document.getElementById('exp-amount').value = '';
@@ -3828,6 +3939,18 @@
             if (!ensureActiveAccountConfigured()) return;
             const summary = calculateSummary();
             const activeAcc = getActiveAccount();
+            const ownerName = state.accounts.me?.name || '나';
+            const friendName = getFriendName();
+            const isFriend = state.activeRole === 'friend';
+
+            document.getElementById('repay-modal-title').textContent = isFriend ? '상환 송금 기록' : '상환 입금 기록';
+            document.getElementById('repay-modal-desc').innerHTML = isFriend
+                ? `<strong class="font-bold text-slate-700">${friendName}</strong>님이 <strong class="font-bold text-slate-700">${ownerName}</strong>님에게 상환(송금)한 금액을 기록합니다.`
+                : `<span class="friend-name-label font-bold text-slate-700">${friendName}</span>님이 나에게 상환(입금)한 금액을 기록합니다.`;
+            document.getElementById('repay-amount-label').innerHTML = isFriend
+                ? `상환 송금한 금액 (원화) <span class="text-rose-500">*</span>`
+                : `상환 받은 금액 (원화) <span class="text-rose-500">*</span>`;
+
             document.getElementById('repay-modal-author').textContent = activeAcc.name;
             document.getElementById('repay-amount').value = prefillFull && summary.remainingBalance > 0 ? summary.remainingBalance : '';
             document.getElementById('repay-method').value = '카카오페이 송금';
