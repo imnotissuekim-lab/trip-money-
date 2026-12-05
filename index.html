@@ -456,13 +456,11 @@
                     </div>
 
                     <form id="my-edit-form" onsubmit="saveMyAccountSettings(event)" class="space-y-2.5">
-                        <!-- Google 로그인 인증 안내 (Google 로그인 시 표시되며 기존 비밀번호 입력 불필요) -->
                         <div id="google-bypass-notice" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
                             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                             <span>Google 로그인 인증됨 — 기존 비밀번호 없이 바로 이름·새 비밀번호를 변경할 수 있습니다.</span>
                         </div>
 
-                        <!-- 일반 로그인 상태일 때만 기존 비밀번호 확인 입력칸 표시 -->
                         <div id="edit-current-pin-group">
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">현재 비밀번호 확인 <span class="text-rose-500">*</span></label>
                             <input type="password" id="edit-current-pin" maxlength="12" placeholder="현재 사용 중인 비밀번호 입력" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white">
@@ -509,15 +507,15 @@
                         <span id="fb-config-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">미연결</span>
                     </div>
                     <p class="text-[11px] text-slate-500 leading-relaxed">
-                        Firebase 웹 앱 설정 코드(<code>firebaseConfig</code>)를 한 번만 붙여넣어 저장하면, 이후 코드를 새로 덮어써도 연결이 그대로 유지됩니다.
+                        Firebase 설정 코드를 한 번 저장하면 그대로 유지됩니다. 홈 화면 웹앱으로 추가할 때는 '연결 링크 복사' 후 해당 링크에서 추가하면 자동 연결됩니다.
                     </p>
                     <textarea id="fb-config-raw-input" rows="3" placeholder='Firebase 콘솔에서 복사한 설정 코드 전체 또는 JSON을 그대로 붙여넣으세요 (apiKey, authDomain, projectId 등 포함)' class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-[11px] font-mono text-slate-800 focus:outline-none focus:border-blue-600"></textarea>
                     <div class="flex gap-2">
                         <button type="button" onclick="saveFirebaseConfigFromUI()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition">
-                            서버 설정 저장 및 즉시 연결
+                            서버 설정 저장 및 연결
                         </button>
                         <button type="button" onclick="copyShareLinkWithConfig()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shrink-0 transition">
-                            친구용 연결 링크 복사
+                            연결 링크 복사
                         </button>
                     </div>
                 </div>
@@ -1001,8 +999,7 @@
                     const decoded = JSON.parse(decodeURIComponent(escape(atob(encodedFb))));
                     if (decoded && decoded.apiKey && decoded.projectId) {
                         localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(decoded));
-                        const cleanUrl = window.location.origin + window.location.pathname;
-                        window.history.replaceState({}, document.title, cleanUrl);
+                        // iOS Safari에서 '홈 화면에 추가(웹 앱으로 열기 ON)' 시 시작 URL에도 설정이 남도록 ?fb= 파라미터 유지
                         return decoded;
                     }
                 }
@@ -1063,8 +1060,10 @@
                 return;
             }
             localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(parsed))));
+            const nextUrl = `${window.location.origin}${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
             showToast('서버 설정이 저장되었습니다! 실시간 공유를 연결합니다...');
-            setTimeout(() => window.location.reload(), 700);
+            setTimeout(() => { window.location.href = nextUrl; }, 500);
         }
 
         async function copyShareLinkWithConfig() {
@@ -1077,7 +1076,7 @@
             const shareUrl = `${window.location.origin}${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
             try {
                 await navigator.clipboard.writeText(shareUrl);
-                showToast('친구용 원클릭 연결 링크가 복사되었습니다! 카톡으로 보내주세요.');
+                showToast('연결 링크가 복사되었습니다! 주소창에 붙여넣어 연 뒤 홈 화면에 추가하세요.');
             } catch (e) {
                 const tempInput = document.createElement('input');
                 tempInput.value = shareUrl;
@@ -1085,7 +1084,7 @@
                 tempInput.select();
                 document.execCommand('copy');
                 document.body.removeChild(tempInput);
-                showToast('친구용 원클릭 연결 링크가 복사되었습니다!');
+                showToast('연결 링크가 복사되었습니다!');
             }
         }
 
@@ -2294,7 +2293,7 @@
         // ==========================================
         async function handleGoogleSignIn() {
             if (!auth) {
-                showToast('Firebase 설정(FIREBASE_CONFIG)을 먼저 입력해야 Google 로그인을 사용할 수 있습니다.');
+                showToast('Firebase 설정을 먼저 연결해야 Google 로그인을 사용할 수 있습니다.');
                 return;
             }
             try {
@@ -2755,7 +2754,6 @@
             const effectiveRate = getEffectiveRate();
 
             if (state.currentTab === 'home') {
-                // 홈 화면 최근 등록한 받을 돈은 최근 2개만 간결하게 표시하고, 클릭 시 상세내역 모달 오픈
                 const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
                 const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
                 const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
