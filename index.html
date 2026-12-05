@@ -6,7 +6,65 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TRIP MONEY">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='38' y='54' width='104' height='74' rx='16' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cpath d='M38 74h104' stroke='%23ffffff' stroke-width='10'/%3E%3Ccircle cx='120' cy='98' r='7' fill='%23ffffff'/%3E%3C/svg%3E">
+    <!-- iOS Safari는 SVG 대신 PNG apple-touch-icon만 인식하므로 아래 스크립트에서 180x180 PNG를 즉시 생성해 주입합니다 -->
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" href="">
+    <script>
+        (function generatePngAppIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // 파란색 그라데이션 배경
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, '#2563eb');
+                grad.addColorStop(1, '#1d4ed8');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
+
+                // 지갑 외곽선
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 10;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                const x = 38, y = 52, w = 104, h = 76, r = 16;
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+                ctx.stroke();
+
+                // 지갑 상단 가로선
+                ctx.beginPath();
+                ctx.moveTo(38, 74);
+                ctx.lineTo(142, 74);
+                ctx.stroke();
+
+                // 지갑 잠금 버튼 점
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(120, 99, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                const favLink = document.getElementById('favicon-link');
+                if (appleLink) appleLink.href = pngDataUrl;
+                if (favLink) favLink.href = pngDataUrl;
+            } catch (e) {}
+        })();
+    </script>
     <title>TRIP MONEY - 스마트 정산 관리</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -126,6 +184,70 @@
                 <span class="text-[10px]">환율계산</span>
             </button>
         </nav>
+    </div>
+
+    <!-- ==================== 모달 B: 받을 돈 항목 상세 내역 및 수정/삭제 모달 ==================== -->
+    <div id="expense-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 pb-12 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="detail-exp-icon" class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">🧾</div>
+                    <div class="min-w-0">
+                        <span id="detail-exp-category-date" class="text-[11px] font-bold text-slate-400 block">2026-12-04 · 기타</span>
+                        <h2 id="detail-exp-title" class="text-base font-extrabold text-slate-900 truncate">상세 내역</h2>
+                    </div>
+                </div>
+                <button onclick="closeModal('expense-detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 금액 요약 카드 -->
+            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600">청구 금액</span>
+                    <span id="detail-exp-krw" class="text-xl font-extrabold text-blue-600">0원</span>
+                </div>
+                <div id="detail-exp-sub-info" class="text-xs text-slate-500 flex items-center justify-between pt-2 border-t border-blue-200/60">
+                    <span id="detail-exp-split-label">전액 청구 (100%)</span>
+                    <span id="detail-exp-foreign-label" class="font-bold text-slate-700"></span>
+                </div>
+            </div>
+
+            <!-- 메타 정보 -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 font-medium">작성자</span>
+                    <span id="detail-exp-author" class="font-extrabold text-slate-800">나</span>
+                </div>
+                <div id="detail-exp-rate-row" class="flex items-center justify-between">
+                    <span class="text-slate-500 font-medium">적용 환율</span>
+                    <span id="detail-exp-rate" class="font-bold text-slate-700">-</span>
+                </div>
+                <div id="detail-exp-memo-row" class="pt-2 border-t border-slate-200/70">
+                    <span class="text-slate-500 font-medium block mb-1">메모</span>
+                    <p id="detail-exp-memo" class="text-slate-800 font-semibold leading-relaxed">-</p>
+                </div>
+            </div>
+
+            <!-- 첨부된 증빙 이미지 -->
+            <div id="detail-exp-images-section" class="hidden space-y-2">
+                <span class="text-xs font-extrabold text-slate-700 block">첨부된 영수증 / 증빙 사진</span>
+                <div id="detail-exp-images-grid" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- 수정 / 삭제 액션 버튼 -->
+            <div class="pt-2 grid grid-cols-2 gap-2.5">
+                <button type="button" id="detail-btn-edit" class="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>내역 수정하기</span>
+                </button>
+                <button type="button" id="detail-btn-delete" class="py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-rose-200/70 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>내역 삭제하기</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- ==================== 모달 A: 정산 모드 & 통화 설정 (한국 원화 일상 / 해외 여행 전환) ==================== -->
@@ -316,12 +438,12 @@
                     </button>
                 </form>
 
-                <!-- 3) 현재 로그인된 '내 계정' 정보 수정 -->
+                <!-- 3) 현재 로그인된 '내 계정' 정보 수정 (Google 로그인 상태면 기존 비밀번호 없이도 변경 가능) -->
                 <div id="my-account-edit-section" class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
                             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                            <span id="my-edit-header">내 계정 설정 변경 (본인 확인 필요)</span>
+                            <span id="my-edit-header">내 계정 설정 변경</span>
                         </span>
                         <span id="my-edit-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">활성화됨</span>
                     </div>
@@ -334,10 +456,18 @@
                     </div>
 
                     <form id="my-edit-form" onsubmit="saveMyAccountSettings(event)" class="space-y-2.5">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">현재 비밀번호 확인 <span class="text-rose-500">*</span></label>
-                            <input type="password" id="edit-current-pin" required maxlength="12" placeholder="현재 사용 중인 비밀번호 입력" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white">
+                        <!-- Google 로그인 인증 안내 (Google 로그인 시 표시되며 기존 비밀번호 입력 불필요) -->
+                        <div id="google-bypass-notice" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span>Google 로그인 인증됨 — 기존 비밀번호 없이 바로 이름·새 비밀번호를 변경할 수 있습니다.</span>
                         </div>
+
+                        <!-- 일반 로그인 상태일 때만 기존 비밀번호 확인 입력칸 표시 -->
+                        <div id="edit-current-pin-group">
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">현재 비밀번호 확인 <span class="text-rose-500">*</span></label>
+                            <input type="password" id="edit-current-pin" maxlength="12" placeholder="현재 사용 중인 비밀번호 입력" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">변경할 표시 이름</label>
@@ -345,7 +475,7 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">새 비밀번호 (선택)</label>
-                                <input type="password" id="edit-new-pin" minlength="4" maxlength="12" placeholder="변경 시에만 입력" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                                <input type="password" id="edit-new-pin" minlength="4" maxlength="12" placeholder="새 암호 설정/변경" class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
                             </div>
                         </div>
                         <p id="edit-my-error" class="hidden text-xs font-bold text-rose-600"></p>
@@ -369,7 +499,7 @@
                     </button>
                 </div>
 
-                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 (코드 수정 없이 브라우저에서 직접 등록) -->
+                <!-- 4.5) 실시간 공유 서버(Firebase) 연결 설정 -->
                 <div class="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -1124,6 +1254,88 @@
         }
 
         // ==========================================
+        // 홈 화면 항목 클릭 시 상세내역 모달 열기
+        // ==========================================
+        function openExpenseDetailModal(id) {
+            const item = state.expenses.find(e => e.id === id);
+            if (!item) return;
+
+            const meta = getCategoryMeta(item.category);
+            const authorLabel = item.authorName || (state.accounts[item.authorRole]?.name) || '나';
+            const isHalf = item.splitMode === 'half';
+            const isForeign = item.currency && item.currency !== 'KRW';
+            const imgs = normalizeImagesArray(item);
+
+            const iconEl = document.getElementById('detail-exp-icon');
+            iconEl.className = `w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-xl shrink-0`;
+            iconEl.textContent = meta.icon;
+
+            document.getElementById('detail-exp-category-date').textContent = `${item.date} · ${item.category}`;
+            document.getElementById('detail-exp-title').textContent = item.title;
+            document.getElementById('detail-exp-krw').textContent = formatKRW(item.krwAmount);
+
+            document.getElementById('detail-exp-split-label').textContent = isHalf
+                ? `더치페이 1/2 정산 (총 ${isForeign ? formatForeignAmount(item.currency, item.originalTotalAmount) : formatKRW(item.krwTotalAmount)})`
+                : '전액 청구 (100%)';
+
+            document.getElementById('detail-exp-foreign-label').textContent = isForeign
+                ? formatForeignAmount(item.currency, item.originalAmount)
+                : '원화 정산';
+
+            document.getElementById('detail-exp-author').textContent = authorLabel;
+
+            const rateRow = document.getElementById('detail-exp-rate-row');
+            if (isForeign) {
+                rateRow.classList.remove('hidden');
+                document.getElementById('detail-exp-rate').textContent = `1 ${item.currency} = ${item.rateApplied || getEffectiveRateForCurrency(item.currency)}원`;
+            } else {
+                rateRow.classList.add('hidden');
+            }
+
+            const memoRow = document.getElementById('detail-exp-memo-row');
+            if (item.memo && item.memo.trim()) {
+                memoRow.classList.remove('hidden');
+                document.getElementById('detail-exp-memo').textContent = item.memo;
+            } else {
+                memoRow.classList.add('hidden');
+            }
+
+            const imgSec = document.getElementById('detail-exp-images-section');
+            const imgGrid = document.getElementById('detail-exp-images-grid');
+            if (imgs.length > 0) {
+                const galId = 'detail_gal_' + item.id;
+                window.__galleryRegistry = window.__galleryRegistry || {};
+                window.__galleryRegistry[galId] = {
+                    images: imgs,
+                    title: item.title,
+                    subtitle: `${formatKRW(item.krwAmount)} · 작성자: ${authorLabel}`
+                };
+                imgSec.classList.remove('hidden');
+                imgGrid.innerHTML = imgs.map((src, idx) => `
+                    <button type="button" onclick="openGalleryViewer('${galId}', ${idx})" class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <img src="${src}" alt="증빙 ${idx + 1}" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1 right-1 bg-slate-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${idx + 1}</span>
+                    </button>
+                `).join('');
+            } else {
+                imgSec.classList.add('hidden');
+                imgGrid.innerHTML = '';
+            }
+
+            document.getElementById('detail-btn-edit').onclick = () => {
+                closeModal('expense-detail-modal');
+                requestEditExpense(item.id);
+            };
+            document.getElementById('detail-btn-delete').onclick = () => {
+                closeModal('expense-detail-modal');
+                requestDeleteExpense(item.id);
+            };
+
+            document.getElementById('expense-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // ==========================================
         // 정산 모드 및 통화 설정 모달 (일상 원화 vs 해외 외화)
         // ==========================================
         function openTripSettingsModal() {
@@ -1687,7 +1899,6 @@
             let detectedAmount = null;
             let detectedDate = null;
 
-            // 1) 결제/송금 날짜 인식 (예: 2026년 12월 4일, 2026.12.04, 2026-12-04, 2026/12/4)
             const dateMatch = text.match(/(20\d{2})\s*[-./년]\s*(0?[1-9]|1[0-2])\s*[-./월]\s*(0?[1-9]|[12]\d|3[01])/);
             if (dateMatch) {
                 const yyyy = dateMatch[1];
@@ -1696,13 +1907,11 @@
                 detectedDate = `${yyyy}-${mm}-${dd}`;
             }
 
-            // 2) 줄 단위 분석: '최종 결제 금액', '실결제금액', '총 결제금액', '합계', '이체금액', '송금액', 'Total' 등 최종 금액 키워드 최우선
             const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const finalAmountKeywords = /(최종\s*결제\s*금액|실\s*결제\s*금액|총\s*결제\s*금액|결제\s*금액|합\s*계|총\s*액|이체\s*금액|송금\s*금액|입금\s*금액|보낸\s*금액|grand\s*total|total\s*amount|total|amount\s*paid)/i;
             const discountOrOriginalKeywords = /(할인|쿠폰|캐시|포인트|적립|상품\s*금액|주문\s*금액|정가|원가)/i;
 
             const extractNumberFromSegment = (seg) => {
-                // 외화 기호 우선 체크
                 const usdM = seg.match(/(?:\$|USD)\s*([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
                 if (usdM) return { currency: 'USD', amount: parseFloat(usdM[1].replace(/,/g, '')) };
 
@@ -1713,7 +1922,6 @@
                     || seg.match(/([0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:元|위안|CNY|RMB)/i);
                 if (cnyM) return { currency: state.baseCurrency === 'JPY' ? 'JPY' : 'CNY', amount: parseFloat(cnyM[1].replace(/,/g, '')) };
 
-                // 원화 및 콤마 숫자 체크 (마이너스 할인 금액 '-2,223원' 제외)
                 const cleanSeg = seg.replace(/-\s*[0-9,]+(?:\.[0-9]+)?\s*원?/g, '');
                 const krwM = cleanSeg.match(/(?:₩|KRW)\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})/i)
                     || cleanSeg.match(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,8})\s*원/);
@@ -1729,7 +1937,6 @@
                 return null;
             };
 
-            // [1순위] '최종 결제 금액' 등 핵심 키워드가 포함된 줄(또는 바로 다음 줄)에서 금액 추출
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
                 if (finalAmountKeywords.test(line) && !/결제\s*방법|결제\s*수단|결제\s*완료/.test(line)) {
@@ -1743,7 +1950,6 @@
                 }
             }
 
-            // [2순위] 1순위 키워드를 못 찾은 경우, 할인/상품원가 줄과 마이너스(-) 금액을 제외한 일반 금액 탐색
             if (detectedAmount === null) {
                 const filteredText = lines
                     .filter(l => !discountOrOriginalKeywords.test(l) && !/-\s*[0-9,]+/.test(l))
@@ -2150,7 +2356,9 @@
                     showToast(`Google 계정이 '${resolvedName}' 역할에 연결되었습니다!`);
                 } else {
                     renderGoogleAuthSection();
-                    showToast('Google 로그인 완료! 연결할 계정의 비밀번호를 한 번 인증하면 이후 원클릭 로그인됩니다.');
+                    renderAccountSwitchButtons();
+                    renderMyAccountEditSection();
+                    showToast('Google 로그인 완료! 연결할 계정을 선택해 암호를 한 번 인증하거나, 현재 계정에 바로 연결할 수 있습니다.');
                 }
             } catch (err) {
                 console.error('Google Sign-In Error:', err);
@@ -2547,7 +2755,8 @@
             const effectiveRate = getEffectiveRate();
 
             if (state.currentTab === 'home') {
-                const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+                // 홈 화면 최근 등록한 받을 돈은 최근 2개만 간결하게 표시하고, 클릭 시 상세내역 모달 오픈
+                const recentExpenses = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 2);
                 const isSettled = summary.remainingBalance <= 0 && summary.totalReceivable > 0;
                 const unreadNotifs = state.notificationsEnabled ? getUnreadNotifications() : [];
                 const latestUnread = unreadNotifs[0] || null;
@@ -2630,7 +2839,7 @@
                         </div>
                     </div>
 
-                    <!-- 최근 받을 돈 내역 -->
+                    <!-- 최근 받을 돈 내역 (최근 2건 + 클릭 시 상세보기/수정/삭제) -->
                     <div>
                         <div class="flex items-center justify-between mb-2.5 px-1">
                             <h3 class="font-extrabold text-sm text-slate-800">최근 등록한 받을 돈</h3>
@@ -2650,8 +2859,8 @@
                                 const isHalf = item.splitMode === 'half';
                                 const isForeign = item.currency && item.currency !== 'KRW';
                                 return `
-                                    <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
-                                        <div onclick="requestEditExpense('${item.id}')" class="flex items-center justify-between active:scale-[0.99] transition cursor-pointer">
+                                    <div onclick="openExpenseDetailModal('${item.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs active:scale-[0.99] transition cursor-pointer">
+                                        <div class="flex items-center justify-between">
                                             <div class="flex items-center gap-3 min-w-0">
                                                 <div class="w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-lg shrink-0">
                                                     ${meta.icon}
@@ -3164,12 +3373,26 @@
             showToast(`본인 인증 완료: '${targetAcc.name}' 계정으로 전환되었습니다.`);
         }
 
+        function canBypassCurrentPinWithGoogle(activeAcc) {
+            if (!googleUserProfile || !activeAcc) return false;
+            const otherRole = state.activeRole === 'me' ? 'friend' : 'me';
+            const otherAcc = state.accounts[otherRole];
+            const isLinkedToOther = otherAcc && (
+                (otherAcc.googleUid && otherAcc.googleUid === googleUserProfile.uid) ||
+                (otherAcc.googleEmail && googleUserProfile.email && otherAcc.googleEmail.toLowerCase() === googleUserProfile.email.toLowerCase())
+            );
+            return !isLinkedToOther;
+        }
+
         function renderMyAccountEditSection() {
             const activeAcc = getActiveAccount();
             const configured = isAccountConfigured(activeAcc);
             const unconfNotice = document.getElementById('my-edit-unconfigured-notice');
             const editForm = document.getElementById('my-edit-form');
             const statusPill = document.getElementById('my-edit-status-pill');
+            const googleBypassNotice = document.getElementById('google-bypass-notice');
+            const currentPinGroup = document.getElementById('edit-current-pin-group');
+            const currentPinInput = document.getElementById('edit-current-pin');
 
             document.getElementById('my-edit-header').textContent = `'${activeAcc.name}' 내 정보 수정`;
             document.getElementById('edit-my-error').classList.add('hidden');
@@ -3180,14 +3403,29 @@
                 unconfNotice.classList.remove('hidden');
                 editForm.classList.add('hidden');
             } else {
-                statusPill.textContent = '암호 보호중';
-                statusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
+                const canBypass = canBypassCurrentPinWithGoogle(activeAcc);
+                statusPill.textContent = canBypass ? 'Google 인증됨' : '암호 보호중';
+                statusPill.className = canBypass
+                    ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
                 unconfNotice.classList.add('hidden');
                 editForm.classList.remove('hidden');
-                document.getElementById('edit-current-pin').value = '';
+
+                if (canBypass) {
+                    googleBypassNotice.classList.remove('hidden');
+                    currentPinGroup.classList.add('hidden');
+                    currentPinInput.required = false;
+                } else {
+                    googleBypassNotice.classList.add('hidden');
+                    currentPinGroup.classList.remove('hidden');
+                    currentPinInput.required = true;
+                }
+
+                currentPinInput.value = '';
                 document.getElementById('edit-new-name').value = activeAcc.name;
                 document.getElementById('edit-new-pin').value = '';
             }
+            lucide.createIcons();
         }
 
         function saveMyAccountSettings(e) {
@@ -3200,8 +3438,10 @@
 
             if (!isAccountConfigured(activeAcc)) return;
 
-            if (currentPin !== activeAcc.pin) {
-                errEl.textContent = '현재 비밀번호가 일치하지 않아 수정할 수 없습니다.';
+            const canBypass = canBypassCurrentPinWithGoogle(activeAcc);
+
+            if (!canBypass && currentPin !== activeAcc.pin) {
+                errEl.textContent = '현재 비밀번호가 일치하지 않아 수정할 수 없습니다. (또는 상단 Google 계정으로 로그인하면 비번 없이 변경 가능합니다)';
                 errEl.classList.remove('hidden');
                 document.getElementById('edit-current-pin').focus();
                 return;
@@ -3223,6 +3463,8 @@
                 ...activeAcc,
                 name: newName,
                 pin: newPin || activeAcc.pin,
+                googleEmail: canBypass && googleUserProfile ? googleUserProfile.email : activeAcc.googleEmail,
+                googleUid: canBypass && googleUserProfile ? googleUserProfile.uid : activeAcc.googleUid,
                 isConfigured: true
             };
 
@@ -3865,6 +4107,7 @@
         Object.assign(window, {
             state,
             switchTab,
+            openExpenseDetailModal,
             saveFirebaseConfigFromUI,
             copyShareLinkWithConfig,
             openTripSettingsModal,
